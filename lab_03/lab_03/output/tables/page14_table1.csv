@@ -1,0 +1,66 @@
+M.Zebaetal.,col2,col3,col4,col5,col6,E,xpert Systems With A,pplications 32,9 (2026) 132966
+"cation module,",the framework form,s a reliable system f,or trustworthy,Tab,le 6,,,,
+clinical summar,ization.,,,Abl,ation study,of consistency c,hecks in the fact-,checking m,"odule, show-"
+,,,,ing,the drastic,impact on perfor,mance when eac,h check is re,moved.
+,,,,C,onfiguration,Perfor,mance Metrics,,
+5.2. Fact checke,r performance,,,,,,,,
+,,,,F,ull Model,6 chec,"ks (Negation, Impli","cation, Tempo","ral,"
+Thequantita,tiveanalysisinTabl,e7demonstratestha,ttheproposed,,,Mutua,"l Exclusivity, Nume","rical, Presenc",e)
+fact-checking sy,stem achieves strong,overall performance,in all essential,-,Negation,Precisi,"on: 0.8021, Recall:","0.7103, F1-sc",ore: 0.7521
+metrics. The sys,tem can identify sup,ported propositions w,ith a precision,-,Implication,Precisi,"on: 0.8103, Recall:","0.7217, F1-sc",ore: 0.7561
+of 0.8904 and a,n F1-score of 0.8556,". On the 3,786-propo","sition test set,",- -,Temporal MutualExc,Precisi lusivity Precisi,"on: 0.8256, Recall: on: 0.8038, Recall:","0.7404, F1-sc 0.7142, F1-sc",ore: 0.7802 ore: 0.7520
+"this correspond i.e., a false disc",s to 2340 true posi overy rate of 0.1096,"tives and only 288 f . In other words, wh","alse positives, en the system",- -,Numerical Presence,Precisi Precisi,"on: 0.7469, Recall: on: 0.7701, Recall:","0.6558, F1-sc 0.6819, F1-sc",ore: 0.6957 ore: 0.7236
+predicts that a,proposition is suppo,"rted, it is correct alm",ost nine times,A,ny4check,s Precisi,"on: 0.7002, Recall:","0.6124, F1-sc",ore: 0.6529
+"outoften,and",theabsolutenumber,offalsepositivesre,mainscompar-,A,ny3check,s Precisi,"on: 0.6754, Recall:","0.5936, F1-sc",ore: 0.6315
+atively low. A r,ecall value of 0.823,4 reveals that most o,f the clinically,,,,,,
+valid facts in th,e summaries are foun,d and verified with e,vidence in the,,,Table 7,,,
+EHR. The overa,ll accuracy of 0.791,3 on 3786 propositio,ns shows that,,,Automatic evalu,ation metrics,for fact-,
+thelogicalveri,ficationpipelineisst,rong.Italsohighligh,tsitsabilityto,,,checking system.,,,
+address a wide r,ange of factual error,"s, such as numerical,","temporal, and",,,Precision Reca,ll F1-Score,Accuracy,
+logical errors.,,,,,,0.8904 0.82,34 0.8556,0.7913,
+For evaluati,ng the significance,of each consistency c,"heck, we per-",,,,,,
+formed ablation,"analysis, as shown","in Table 6, where we",progressively,,,,,,
+omitted one che,ck at a time from ou,r pipeline for verifica,tion purposes.,T,able 8,,,,
+These consisten,cies include negation,", implication, tempo","ral, mutual ex-",A,dditional e,valuation metrics,for fact-checking,system.,
+"clusiveness, nu","merical, and presenc","e checks, which are c",arried out on a,S,pecificity (U,nsupported) MCC,Balanced Accu,racy Log Lo,ss FDR
+set of 3786 prop,ositions. The impact,of omission is measu,red by changes,0,.6949,0.48,66 0.7591,0.2288,0.1096
+"in precision, rec","all, and F1-score for","each omission, prov",ing that all six,,,,,,
+checks are inde,ed important for the,fact-checking modu,le to be effec-,,,,,,
+tive.,,,,79.13,% on MIM,IC-III (Johnson,"et al., 2016b).",This highli,ghts the mod-
+The outcom,e of the ablation ex,"periment, clearly de",monstrates the,ule’s s,uperior p,erformance in s,upporting clini,cal stateme,nts compared
+importance of,all six checks in the,effectiveness of the,fact-checking,to cur,rent state-,of-the-art mode,ls.,,
+model. The rem,oval of negation an,d number consistenc,y checks leads,Pre,vious sys,"tems, including",Claude-1 (Anth,"ropic, 202","3b), achieved"
+to a significant,decrease in precisio,"n and recall scores, w",ith a drop ex-,an acc,uracy of,"66.74%, while",its DOSSIER-e,xtended ve,rsion reached
+ceeding 8% in p,recision. The implic,ation check and mut,ual exclusivity,70.53,%. Althou,gh Claude-2 (A,"nthropic, 2023a",) demonstr,ated a perfor-
+check also have,an impact on the m,odel’s capacity to v,"alidate claims,",mance,of 70.65,% and Claude-2,(DOSSIER) ach,ieved 78.62,"%, our model"
+leading to a 6–8,% decrease in precis,ion and recall scores.,The temporal,exhibi,ts a notab,le gain by excee,ding 79% witho,ut the nee,d for large lan-
+consistency che,ck and presence chec,k do not have as muc,h influence as,guage,models f,or verification.,Models such as,CodeLlama,-13B (Roziere
+the other four c,"hecks, but their abs",ence still negatively,impacts preci-,"et al.,","2023),",MedAlpaca 7B,"(Han et al., 20","25), and",ClinicalCamel
+sion and recall.,,,,13B (,Toma et a,"l., 2023) exhibi",ted accuracies,"of 65.76%,","46.74%, and"
+These result,s collectively confir,m the efficacy of the,multi-layered,32.51,"%, respec","tively, indicatin",g deficiencies i,n factual g,rounding and
+fact-checking sy,stem in maintainin,g factual integrity in,automatically,genera,lization.,Domain-speciali,zed architectur,"es, includin",g T5-EHRSQL
+generated clinic,al summaries. This,step is crucial in ord,er to consider,(Lee e,"t al., 2022",) and Asclepius,13B (Kweon et,"al., 2024),",did not exceed
+LLMs as reliabl,e systems for such cr,itical sectors. Table,8 reports addi-,"55%,",highlighti,ng the performa,nce gap.,,
+tional evaluatio,n metrics for the fac,t-checking system. S,pecificity (un-,Th,e experim,ental results va,lidate the practi,cal strengt,h and efficacy
+supported) equ,"als 0.6949, which m",eans that 69.49% of,actual unsup-,of our,consisten,t LLM-free veri,fication pipelin,e. The pro,posed module
+ported claims ar,e correctly identified,. MCC equals 0.4866,; this indicates,ranks,higher th,an the state-of-,the-art counter,part with r,espect to fac-
+that there is an,overall moderate c,orrelation between p,redictions and,tual co,nsistency,", transparency,",and reproducibi,lity. In Tab,"le 9, we show"
+true labels. Bala,nced accuracy equal,"s 0.7591, hence reflec",ting solid per-,an ext,ensive co,mparison of ou,r proposed met,hod agains,t state-of-the-
+formance across,both classes despite,imbalance. Log loss,"equals 0.2288,",art m,ethods. O,ur proposed Fa,ct-Checking Mo,dule achie,ves the high-
+which suggests,well-calibrated prob,ability predictions.,,est ac,curacy (7,"9.13%), outper",forms these bas,elines on,"MIMIC-III, in-"
+The finding,s reveal that our fa,ct-checking approach,proves to be,cludin,g Claude-,2 (DOSSIER) (7,8.62%) and Co,deLlama-1,3B (DOSSIER)
+quite efficient i,n discovering variou,s types of contradicti,"ons, including",(65.76,%). Thes,e findings valid,ate the module,’s capabilit,"y for reliable,"
+"numerical, tem","poral, and logical iss",ues. The analysis sug,gests that this,interp,"retable, a",nd reproducible,fact verificatio,n in clinica,l NLP.
+multi-layered v,erification strategy ca,n identify both clear,contradictions,,,,,,
+and the more n,uanced inconsistenc,ies that traditional m,ethods might,,,,,,
+miss. The extra,evaluation metrics in,Table 8 further supp,ort this obser-,6. Dis,cussion,and future wor,k,,
+"vation, demons",trating a balanced p,erformance across di,fferent classes.,,,,,,
+This suggests th,at merging semantic,alignment with dete,rministic logi-,Ou,r propose,d fact-checking,system introdu,ces a two-,stage pipeline
+cal checks is esp,ecially powerful for,ensuring reliability i,n critical areas,for cli,nical sum,marization. It c,ombines a dom,ain-specifi,c LLaMA-3.1-
+like healthcare.,,,,8B ge,"nerator, fi",ne-tuned via L,ow-Rank Adapt,ation (LoR,A) on MIMIC-
+,,,,III dis,charge su,mmaries (Hu et,"al., 2022; John","son et al.,","2016a), which"
+,,,,covers,broader c,ategories such,"as respiratory, c",ardiovascu,"lar, infectious,"
+5.3. Comparison,with existing literatu,re,,metab,"olic, and",neurological di,"sorders etc , an",d it is robu,st to these di-
+,,,,verse,medical sc,enarios. The sy,stem is capable,of creating,coherent nar-
+The present,"ed method, called t",he Fact-Checking M,"odule, outper-",rative,"s, and als",o works as an,independent fa,ct-checking,module that
+forms previous,methods and reaches,the new state-of-the-,art F1-score of,uses c,osine sim,"ilarity, numeric","al tests, and di",screte logi,cal checks for

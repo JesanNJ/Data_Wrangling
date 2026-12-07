@@ -1,0 +1,65 @@
+M.Zebaetal.,col2,col3,col4,col5,col6,col7,Expert Systems With Applications 3,29 (2026) 132966
+various consiste,ncy check,"s, such as tempor","al, numerica","l, and implica-",feasible. Thi,s curated subset e,nsures that a wide range o,f disease cate-
+tion violations.,These exa,mples demonstrat,e the operati,on of the fact-,gories are co,"vered, which hel",ps with representative and,generalizable
+checking modul,e.,,,,factuality ass,essment without,adding noise to the annota,tions.
+All of these,combine t,o form a fact-chec,"king layer, w",hich works as,,,,
+per the exampl,es demons,trated. In this w,"ay, each prop",osition of the,4.2. Preproce,ssing,,
+LLM-generated,output can,be verified effor,tlessly and ca,n improve de-,,,,
+pendability in c,ritical deci,sion-making peri,ods.,,We carrie,d out preprocessi,ng to ensure that the data,were suitable
+,,,,,enough and,ready for the dete,rmined fine-tuning task. Th,e data set was
+,,,,,filtered to ke,ep only the disch,arged notes that contained,detailed nar-
+3.3. Verification,systemint,egration,,,ratives of pa,tient records. Init,"ially, we retrieved dischar",ge summaries
+The verifica,tion pipeli,ne functions as a,post-evaluat,ion layer that,from the MI,MIC-III dataset an,d paired them with their,corresponding
+works independ,ently of th,e language mode,"l. However, s",uch layers can,clinical note,s. Records that w,ere too brief or excessively,lengthy were
+be implemented,in other,benchmark gener,ative models.,This layer en-,eliminated i,n the preprocessin,g of the dataset to keep e,verything con-
+sures that gene,rated sum,maries are validat,ed against th,eir EHR data.,sistent with t,he model’s input,requirements.,
+Each propositio,n is analyz,ed against its gro,und truth thr,ough the logi-,In additio ing the text,"n, a slight moraliz all lowercase, eli",ation was performed. This minating any non-essential,"involved mak- symbols, and"
+"cal checks, and t assigned. The d",hen a tran emonstrat,sparent verdict (S ed results in Fig. 3,upported or N highlight th,ot Supported) is e range of fac-,standardizin,g common clinica,l abbreviations as necessar,y. We ensured
+tual and logical,inconsist,encies identified b,y the system,in real-world,that all the,important clinica,"l terms, numerical values,",and units re-
+clinical narrativ,es.,,,,mained unch,anged since they,are essential for accurate,fact-checking
+,,,,,down the lin,e. We made sure,to eliminate any duplicat,e records and
+,,,,,filtered out i,ncomplete entrie,s that lacked important cli,nical informa-
+4. Experiment,s,,,,"tion, like dia",gnosis or treatmen,t specifics. After all that ca,"reful filtering,"
+,,,,,we were left,"with 26,104 high",-quality discharge summa,"ries. Then, the"
+This section,describes t,he experimental s,etup of our a,pproach to the,dataset was,partitioned into t,"hree subsets: training (20,","883 samples),"
+LLM-free clinica,l fact verifi,cation method an,d the summar,ization model.,validation (2,",610 samples), an","d test (2,611 samples). Th",e division was
+We outline the,dataset pre,-processing and m,odel fine-tun,"ing, as well as",done based o,n an 80:10:10 rat,"io, with a random seed val",ue of 42.
+an evaluation m,ethodolog,y to measure fac,"tual, numeric","al, and logical",,,,
+coherence acros,s generate,d summaries and,their paired,EHR records.,,,,
+The following s,ubsections,detail the dataset,"utilized, the",pre-processing,4.3. Training,setup,,
+"pipeline, the m the verification",odel traini system is,"ng settings, the ev applied in conju",aluation stra nction with a,"tegy, and how utomated and",During fi,"ne-tuning, AdamW",was used as the optimize,r with a learn-
+human validatio,n.,,,,ing rate of 1 The batch si,"× 10−4, a cosine d ze used in this s","ecay schedule, and weight- tudy was 8, with a seque",decay of 0.01. nce length of
+,,,,,2048 tokens.,Mixed precision,(bfloat16) and gradient ch,eckpoint were
+4.1. Dataset,,,,,used for bett,er memory efficie,ncy. The use of token-level,masked cross-
+,,,,,entropy loss,encourages stabl,e convergence in sequenc,es of different
+Our experim,ents were,conducted on the,MIMIC-III da,"tabase, a pub-",lengths.,,,
+licly available,de-identifi,ed electronic hea,lth records (,EHRs) dataset,Table 3 p,resents a comple,te list of hyperparameters,and optimiza-
+comprising mor,"e than 40,",000 patients and,widely used a,s a benchmark,tion details a,nd reveals that th,e top configuration focuses,on parameter
+for clinical pred,iction task,"s (Johnson et al.,",2016b). Fro,"m this dataset,",efficiency th,rough partial fine-,"tuning, thus it only has ab",out 84 million
+"26,104 discharg",e summar,ies were sampled,to fine-tune,", validate, and",trainable par,ameters (1.03% o,f the total of 8.1 billion).,This setup en-
+test the summar,ization m,odel. These summ,aries contain,detailed clini-,sures reprod,ucibility and easy,large-scale model fine-tun,ing on a single
+"cal narratives, m",aking the,m well-suited for,summarizati,on tasks.,A100 GPU w,ith performance c,onsistency.,
+The dataset,includes b,oth structured an,d unstructure,d clinical data,,,,
+collected from i,ntensive ca,"re units, such as",discharge sum,"maries, physi-",4.4. Training,pipeline,,
+cian and nursin,"g notes, la",boratory measure,"ments, medi","cation records,",,,,
+procedure infor,"mation, an",d time-stamped c,hart events.,It provides de-,Fig. 4 sh,ows the complete,"workflow, including prep","rocessing, tok-"
+tailed patient-le,vel inform,"ation, including","diagnoses, tr","eatments, vital","enization, an",d alignment of th,e raw text into instruction-r,esponse pairs.
+"signs, and longi",tudinal cli,nical observation,s recorded th,roughout hos-,Inputs were,segmented for r,etrieval-augmented learni,"ng, and LoRA"
+"pital stays, cove",ring a wid,e variety of clinica,l conditions,encountered in,modules wer,e inserted for ad,aptation. The system optim,ized the neg-
+"critical care, inc",luding acu,te conditions and,chronic como,rbidities. Clin-,ative log-like,lihood loss with,validation monitoring and,was tested on
+ical conditions i,n MIMIC-I,II are encoded usi,ng the Interna,tional Classifi-,held-out dat,asets. This pipelin,e integrates data preparat,"ion, represen-"
+cation of Diseas,"es, Ninth R","evision (ICD-9),",which is a sta,ndardized cod-,tation learni,"ng, adaptation, o","ptimization, and evaluatio",n into a single
+ing system that,groups dia,gnoses into broad,er categories,such as respi-,unified proce,ss.,,
+"ratory, cardiova","scular, inf","ectious, metabolic",", and neurolo",gical disorders,LoRA add,s only (𝑟(𝑑+ 𝑘)),"trainable parameters, wh",ereas full fine-
+and many other,s. These gr,oups reflect the di,versity of clin,ical conditions,tuning adds,(𝑑𝑘). In our setu,"p, 𝑟= 8 reduced the traina",ble parameters
+in the dataset a,nd should,not be interprete,d as the class,ification labels,by more tha,"n 99%, enabling e",fficient training on a single,A100 GPU.
+used in our fact,-checking,task. A summary,of the datas,et characteris-,,,,
+"tics, including i","ts scale, st","ructure, and key","components,",is provided in,4.5. Evaluati,on method,,
+Table 2.,,,,,,,,
+For fact-chec,king evalu,"ation, 104 patien",t discharge re,cords were se-,We eval,uated the correct,ness of each proposition,of our fact-
+"lected, from wh",ich a total,of 3786 propositi,ons were extr,acted and vali-,checking mo,dule using precisi,"on, recall, F1-score, and co",nfusion matrix
+dated. Although,MIMIC-II,I contains over 40,",000 encount","ers, this subset",analysis. The,se metrics allow,us to understand how well,the generated
+was used due to,the requi,rement of detaile,"d, propositio",n-level annota-,summaries a,lign with their res,pective EHR data. The MI,MIC-III dataset
+tion by clinician,"s, which i",s highly time-inte,nsive. The se,lected records,provides bot,h discharge summ,aries and structured EHRs,", which allows"
+were stratified,to cover d,"iverse diagnoses,","care units,",and document,us to match,each summary wi,"th its actual record, which",also ensures a
+"lengths, ensurin",g that the,evaluation rema,ins both repr,esentative and,solid factual,assessment.,,

@@ -1,0 +1,68 @@
+M.Zebaetal.,col2,col3,col4,col5,col6,Expert Systems Wi,th Applications,329 (2026) 132966
+Table 3,,,,dataset. The LL,M-free appro,ach applies spe,cifically to,the verification
+Training configurati,ons.,,,"component, whi",ch operates,independently,of any LLM,; LLMs are used
+Component,Configuration,,,solely for summ,ary generati,"on. Thus, the p",roposed fra,mework is LLM-
+,,,,based for genera,tion but stri,ctly LLM-indep,endent for,"verification, and"
+Optimizer,"AdamW, Learning Rate =","1 × 10−4, cosine sc","hedule, weight",theclaimof“LL,"M-free""refe",rsonlytothef,act-checkin,gstage.Theex-
+,decay = 0.01,,,,,,,
+Batching,Effective batch size = 8 (,1 per device × 8 grad,accumulation),periments evalu,ate the sum,marization qua,lity of the,LoRA-fine-tuned
+Epochs / Steps,1200 steps (≈ 2 epochs),,,LLaMA-3.1-8B g,enerator an,d the factual a,ccuracy of,the independent
+Precision,bfloat16 mixed precisio,n with gradient chec,kpointing,verification mod,ule across 1,04 discharge su,"mmaries, c",omprising 3786
+Loss Function,Token-level cross-entropy,(masked prompts),,propositions. Th,ese compon,ents are evalua,ted separat,ely to reflect the
+Trainable Params,∼84M / 8.1B total (1.03%,),,modular design,of the framew,ork. In particu,"lar, the sum",marization eval-
+,,,,uation provides,context for t,he input quality,", whereas t",he fact-checking
+,,,,evaluationdirec,tlymeasures,theeffectiven,essoftheL,LM-freeverifica-
+4.6. Integration of t,he verification system,,,,,,,
+,,,,tion module. Qu,antitative m,"etrics, such as","ROUGE, B","ERTScore, preci-"
+All summaries,generated from the LL,Ms went throug,h the verifica-,"sion, recall, and","F1-score, s",how that the f,ramework,produces logical
+tion pipeline’s step,s; each extracted prop,osition was logic,ally compared,narratives with,minimal hal,lucinations. Th,e verificati,on module inde-
+using the proposed,fact-checking modu,le with its corre,sponding EHR,pendently ident,ifies and ev,aluates such in,consistenci,"es. Notably, fac-"
+proposition and lab,"eled as either ""Suppo","rted"" or ""Not Su","pported."" Then",tual consistency,is assessed,exclusively by,this modu,le and does not
+a clinician reviewe,d and checked these,findings to ens,ure that there,rely on any LLM,-based judg,ment or scoring,mechanism,. The confusion
+were no inaccuraci,es in the results. Sin,"ce summary, EH","R, and logical",matrix also show,s that it can,classify suppor,ted and uns,upported claims
+consistency are the,main constants thro,ughout the pipe,"line, this inte-",well. These resul,ts show that,the framework,compares f,avorably to LLM-
+grated approach ke,eps the process straig,htforward and r,eliable.,based evaluator,"s, which wa",s confirmed by,other gen,eral benchmarks
+,,,,and reviews by,clinicians.,,,
+4.7. Clinical expert,evaluation,,,,,,,
+,,,,5.0.1. Training l,oss convergen,ce,,
+The clinicians e,valuated summaries g,enerated from M,IMIC-III EHRs,Fig. 5 shows,the training,loss curve ove,r fine-tunin,g steps. The loss
+through a pairwise,comparison of the o,utput summarie,s against their,climbs up from,approximatel,y 1.60 at step 2,00 to a pea,k of 2.10 at step
+respective source r,"ecords. Overall, there",was maximum,agreement be-,"800, then drops",sharply to 1,.49 at step 100,"0, and parti",ally rebounds to
+tween the summar,ies and their respect,ive source recor,"ds, with some",1.82 by step 12,00. This indi,cates that the,model is m,aking significant
+room left for impro,"vement, particularly i",n capturing rare,disease condi-,weight updates,during train,ing instead of,hitting a p,lateau early on.
+tions and temporal,dependency for exten,ded periods of t,ime. All evalu-,Such non-mono,tonic behavi,or is well-docu,mented in,fine-tuning with
+ations are done on,anonymized data in,compliance with,the MIMIC-III,cosine learning-,rate schedul,"e, gradient acc","umulation,",bf16 mixed pre-
+usage policies.,,,,"cision, and gradi",ent checkpo,inting (Johnson,"et al., 202",3). The long clin-
+Human evaluati,on was carried out fo,r clinical reliabil,ity assessment,ical sequence we,are working,with is also lik,ely to play a,role in this vari-
+on 104 generated s,ummaries with two cl,inicians experien,ced in review-,ability (Shirish K,"eskar et al.,",2016). On the o,"ther hand,",we used Unsloth
+ing electronic heal,th records (EHR). A,selection of dive,rse cases with,for a parameter-,efficient fine,-tuning (LoRA),that can b,e responsible for
+varying degrees of,complexity regardin,g different medi,cal conditions,variability in th,e reported lo,"ss at each step,",especially,when training on
+was used for the pu,rpose of this evaluatio,n. Evaluation inv,olved compar-,diverse clinical i,nputs (Hu et,"al., 2022).",,
+ing generated sum,maries against their r,espective source,records based,Fig. 5 shows,the training,loss curve ove,r fine-tunin,g steps. The loss
+on the following cl,inically relevant crite,"ria, which are fa",ctual accuracy,climbs up from,approximatel,y 1.60 at step 2,00 to a pea,k of 2.10 at step
+and completeness.,As defined in Table,"4, the first chec",ks if the sum-,"800, then drops",sharply to 1,.49 at step 100,"0, and parti",ally rebounds to
+mary factually mat,ches the original reco,"rd, and the seco",nd one checks,1.82 by step 12,00. This indi,cates that the,model is m,aking significant
+if any important d,etails are missing. Th,e two clinicians,independently,weight updates,during train,ing instead of,hitting a p,lateau early on.
+reviewed all sampl,es. A five-point Likert,scale (Batterton,"& Hale, 2017)",Such non-mono,tonic behavi,or is well-docu,mented in,fine-tuning with
+was used for all dim,"ensions, supported by",detailed annota,tion guidelines,cosine learning-,rate schedul,"e, gradient acc","umulation,",bf16 mixed pre-
+to ensure consisten,cy across evaluators,. Both clinicians,evaluated all,"cision, and gradi",ent checkpo,inting (Johnson,"et al., 202",3). The long clin-
+summaries indepen,dently. From analysis,of agreement be,tween the clin-,ical sequence we,are working,with is also lik,ely to play a,role in this vari-
+"icians, the evaluati",on process was found,to be highly reli,able since dis-,ability (Shirish K,"eskar et al.,",2016). On the o,"ther hand,",we used Unsloth
+agreements were m,"inimal, and any disag",reements were m,inimal and re-,for a parameter-,efficient fine,-tuning (LoRA),that can b,e responsible for
+solved through disc,ussion to obtain a con,sensus judgmen,t used for final,variability in th,e reported l,oss at each ste,"p, especiall",y when training
+analysis. In additio,"n, the same evaluatio",n rubric was ap,plied to assess,on diverse clinic,al inputs (H,"u et al., 2022).",It is also w,orth mentioning
+the correctness and,completeness of extr,acted proposition,"s 𝑝= (𝑒, 𝑎, 𝑣, 𝑡)",that Fig. 5 show,s loss value,s at specific int,"ervals, whi",ch can make lo-
+with respect to the,source EHRs on a ma,nually annotate,d subset.,cal variations ap,pear sharpe,r than they are.,Despite th,"is trajectory, the"
+As shown in Ta,"ble 5, out of the tot",al number of su,mmaries eval-,final checkpoint,loss remain,s within a comp,etitive ran,ge with effective
+"uated, 97 out of 1",04 summaries (93.27,%) were found t,o be clinically,fine-tuning.,,,,
+accurate with the,corresponding patien,t records. The f,ew exceptions,,,,,
+where disagreemen,t occurred mainly rev,olved around co,mplex clinical,5.1. LLM summa,rization perf,ormance,,
+cases involving rar,e illnesses and tempo,ral dependences,. All the sum-,,,,,
+maries were evalua,ted anonymously in,accordance with,MIMIC-III re-,The fine-tun,ed LLaMA-3.,1-8B model ac,hieved stro,ng performance
+quirements.,,,,by demonstratin,g its ability,to generate cli,nically coh,erent summaries
+,,,,while minimizin,g hallucinati,ons. Table 7 re,ports the ev,aluation metrics
+5. Results,,,,for the fine-tun,ed LLaMA-3.,1-8B model. As,shown in,"Fig. 6, our fine-"
+,,,,tuned model ac,hieved stron,g performance,with ROU,"GE-1, ROUGE-2,"
+"In this section,",we present the results,of our LLM-free,fact-checking,and ROUGE-L s,cores of 0.5,"797, 0.5580, an","d 0.5618,","respectively, re-"
+"module, which has",been applied to sum,maries generate,d by an LLM-,flecting high lex,ical and str,uctural alignme,nt with th,e reference clin-
+based system for c,linical summarizatio,"n, evaluated on",the MIMIC-III,ical summaries.,A BLEU sco,re of 0.3604 fu,rther indic,ates accurate n-

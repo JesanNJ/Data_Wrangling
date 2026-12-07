@@ -1,0 +1,72 @@
+M.Zebaetal.,col2,col3,col4,col5,col6,Expert Systems W,ith Applicati,ons 329 (2026) 132966
+3.2.2. Fact compar,ison,,,Conseq,"uently, the proposi",tion is labeled a,s Not Sup,"ported. Thus, low-"
+Each summary,proposition i,s compared with candida,te propositions,similar,ity alignments are n,ot treated as val,id matche,"s, but they are sys-"
+"from the EHR, w",here the pri,mary similarity is comp,uted using co-,temati,cally rejected during,the determinist,ic verifica,tion stage.
+sine similarity. Ea,ch propositio,n 𝑝𝑆 searches for its des,ignated factual,,,,,
+counterpart in the,EHR set,𝑖 by computing the cosin,e similarity be-,,,,,
+tween the embedd,𝑃 𝐸 ing represent,ations of 𝑝𝑆 and every,𝑝𝐸. The text of,3.2.3. Aft,Contradictions and c er each summary pr,onsistency check oposition 𝑆 ha,s been ali,gned with its most
+,,𝑖,𝑗,,,𝑝 𝑖,,
+each proposition i,s first conve,rted into dense vector e,mbeddings us-,similar,EHR proposition 𝑝,"𝐸∗, the pair is",passed to,a logical verifica-
+ing a fixed domai,n-specific bio,medical encoder. In ou,"r experiments,",tion m,odule. This module,𝑗 performs severa,l complem,entary checks that
+we use BioClinical,BERT and Se,ntence-BERT because bo,th are designed,jointly,assess whether the t,wo propositions,can be tru,e at the same time.
+for sentence-level s,emantic simi,larity. BioClinicalBERT is,pre-trained on,We co,"nsider negation, im","plication, tem",poral ord,"ering, mutual ex-"
+MIMIC-III clinical,notes and rel,ated biomedical corpora,", which closely",clusivi,"ty, and numerical",consistency on,matched,"pairs, plus a pres-"
+match the languag,e and style,"of our EHR data, while",Sentence-BERT,ence c,heck on unmatched,EHR propositio,ns. All su,mmary claims pass
+fine-tunes transfor,mer encoders,with a similarity-orient,ed objective so,throug,h the same sequenc,e of checks agai,nst their E,HR ground truths.
+that cosine distan,ce correlates,well with semantic rel,atedness. Com-,All con,sistency checks are,applied to each,propositio,n without skipping
+pared to general-p,urpose encod,"ers, these models better",capture clinical,any of,"them. Below, we bri",efly describe ea,ch check a,nd give an illustra-
+synonymy and pa,raphrases (fo,"r example, “myocardial",infarction” vs.,tive ex,ample.,,,
+“heart attack”) an,d provide sta,ble similarity scores wit,hout additional,,,,,
+task-specific fine-t,uning.,,,Negatio,n Check:. The nega,tion check ident,ifies direc,t contradictions be-
+Although this st,ep relies on p,"retrained encoders, no g",enerative LLMs,tween,summary and EHR,propositions. It,flags case,s where one claim
+or probabilistic in,ference were,used. Once the embed,dings are com-,asserts,the presence of an,event while th,e other a,"sserts its absence,"
+"puted, the selecti",on of the be,st-matching EHR propo,sition for each,for the,same entity and at,tribute. We infe,r the neg,ation state of each
+summary propositi,on is purely,deterministic. No furthe,r use of gener-,propos,ition using lexical,cues such as “,"no"", “not",""", “denies"", “with-"
+ative models is ma,de in the ver,"ification module, which",keeps the fact-,"out"", o","r “ruled out"", and t",hen require the,negation,polarity to match
+checking process t,ransparent an,d reproducible.,,when,e and a are the sa,me. For any pai,"r (𝑝𝑆, 𝑝𝐸∗","), a negation fail-"
+The cosine sim,ilarity betwee,n the summary and the,embeddings of,ure is t,riggered when the,attributes agree,𝑖 𝑗 but the ne,gation states differ
+the EHR propositi,on is formall,y computed using its re,spective vector,(as for,malized in Eq. (9)):,,,
+"representations, as",shown in Eq,. (7):,,,,,,
+𝐩𝑆 𝑖,⋅𝐩𝐸 𝑗,,,𝑎𝑆 = 𝑎 𝑖 𝑗,𝐸 and neg(𝑝𝑆) ≠neg 𝑖,"(𝑝𝐸), 𝑗",,(9)
+"sim(𝑝𝑆, 𝑝𝐸) = 𝑖 𝑗 ‖𝐩𝑆‖ 𝑖",", ‖𝐩𝐸‖ 𝑗",,(7),Where For ex,"neg(⋅) denotes the n ample, if the summ",egation state of ary states “anti,the propo biotics we,"sition. re not prescribed"""
+where 𝐩𝑆 and 𝐩𝐸,denote the v,ector embeddings of the,summary and,while t,he EHR reports “tr,eated with IV an,tibiotics f,"or three days"", the"
+"𝑖 𝑗 EHR propositions,","respectively,",⋅ represents the dot pr,"oduct, and ‖ ⋅‖",pair is,labeled NEGATION,"-FAIL Fig. 3, (ex",ample 5).,"Similarly, “no ev-"
+denotes the Euclid,ean norm. Th,e resulting similarity sc,ore has a range,idence,"of pneumonia"" in t",he summary and,“treated,"for pneumonia"" in"
+"between , and",values close,r to 1 indicate a higher,semantic align-,the EH,R also constitute a,negation conflict,.,
+"[0, 1]",,,,,,,,
+ment.,,,,,,,,
+To compare 𝑝𝑆,"with 𝑝𝐸 , the",ir vectorized representa,tions are com-,Implica,tion Check:. The im,plication check,verifies cl,inically dependent
+"1 puted, and the EH",3 R propositio,n with the highest cosi,ne similarity is,relatio,nships defined by si,mple ontology-b,ased rules.,"Certain diagnoses,"
+selected. This proc,ess aligns 𝑝𝑆,with the most semantica,lly related fac-,proced,"ures, or states impl",y that another e,vent must,have occurred (for
+tual statement in t,1 he EHR. The h,igh similarity score effec,tively captures,examp,"le, “pneumonia ⇒ a","ntibiotics"", “mec",hanical ve,ntilation ⇒ intuba-
+these medical syno,nyms. Once e,ach pair of propositions (,"𝑝𝑆, 𝑝𝐸∗) is iden-","tion"").",If the antecedent ap,pears but its im,plied cons,"equence is missing,"
+tifiedbyobtaining,themaximu,"msimilarity,thepairsm",𝑖 𝑗 atchedarethen,we flag,a logical inconsist,"ency. Formally,",if an attri,bute 𝑎𝑆 implies an-
+,,,,,,,,𝑖
+senttothelogical,verification,moduleforthenextstep,"s.Formally,for",other a,ttribute 𝑎𝐸 but no,corresponding p,roposition,"for 𝑎𝐸 is present,"
+,,,,,𝑗,,,𝑗
+each summary pro,"position, the",maximum similarity sco,re is computed,an IMP,LICATION-FAIL is r,aised (as seen in,Eq. (10)),:
+on all EHR proposi,tions as show,n in Eq. (8):,,(,),,,
+,,,,𝑎𝑆 ⇒,𝑎𝐸 ∧¬(𝑎𝑆) ⇒,.,,(10)
+,,,,𝑖,IMPL 𝑗 𝑗,ICATION-FAIL,,
+score(𝑝𝑆) = max si 𝑖,"m(𝑝𝑆, 𝑝𝐸). 𝑖 𝑗",,(8),,,,,
+𝑗,,,,For ins,"tance, if a summary",mentions “com,munity-ac,"quired pneumonia"""
+This scoring mech,anism ensures,that each 𝑝𝑆 is paired,with the factual,but om,its any antibiotic tr,eatment while t,he EHR re,cords “IV ceftriax-
+counterpart that is,the most sem,𝑖 antically consistent 𝑝𝐸∗,of the EHR set.,one for,"three days"", the im",plication rule “,pneumon,"ia ⇒ antibiotics"" is"
+"However, cosin",e similarity se,𝑗 rves purely as a candidat,e selection step,violate,"d, as seen in Fig. 3, e",xample 6. This c,heck capt,ures omissions that
+to identify the mo,st semantical,ly aligned EHR proposit,ion. It does not,are clin,ically implausible r,ather than direc,tly contra,dictory.
+contribute to deter,mining factu,al correctness. The verifi,cation decision,,,,,
+is made independ,ently through,deterministic rule-base,d checks with-,Tempor,al Consistency Check,:. Temporal co,nsistency,ensures that the or-
+out any reliance on,similarity th,resholds or percentage-,based deviation,der an,d duration of medica,l events are chr,onological,ly aligned between
+measures. No simi,larity thresh,old is applied in this st,"ep. In practice,",the EH,R and the summary.,Using the norm,alized tim,e markers 𝑡𝑆 and 𝑡𝑆
+,,,,,,,,𝑖 𝑗
+LLM-generated sum,mary propos,itions and EHR-derived p,ropositions are,attache,d to each propositi,"on, the system v",erifies tha,t relative ordering
+typically well-alig,"ned, and very",low cosine similarity sc,ores are rarely,is pres,erved: if the summa,ry states that ev,ent i hap,pened before event
+found during the,process. How,"ever, even when the hi",ghest similarity,"j, the s",ame ordering must,hold in the EHR,(as expre,ssed in Eq. (11)):
+score is relatively l,"ow (e.g., 0.2","-0.3), the argmax criteri",on ensures that,,,,,
+themostsimilarE,HRpropositi,onisselectedforalignm,ent.Thisselec-,𝑡𝑆 < 𝑡𝑆 𝑖 𝑗,⇔ 𝑡𝐸 < 𝑡𝐸. 𝑖 𝑗,,,(11)
+tion does not imply,factual acce,"ptance. For example, a s",ummary propo-,For exa,"mple, if the summa",ry says “fever re,solved bef,"ore discharge"", but"
+sition such as “pa,tient treated,"with antibiotics"" may b",e aligned with,the EH,R shows “fever per,sisted until disch,"arge"", a T",EMPORAL-FAIL is
+an EHR propositio,n such as “p,atient underwent imagi,"ng study"" if no",raised,"(Fig. 3, example 4).","Likewise, a sum",mary that,claims “extubated
+closer match exists,", resulting in",a low similarity score (,"e.g., 0.3). Such",before,transfer to the ward,""" contradicts an",EHR in w,hich extubation oc-
+a pair represents,weak semanti,c correspondence and f,ails subsequent,curred,after the transfer. T,his check preve,nts subtle,misrepresentations
+logical verification,checks (e.g.,", presence or implicatio",n consistency).,of clini,cal timelines.,,,

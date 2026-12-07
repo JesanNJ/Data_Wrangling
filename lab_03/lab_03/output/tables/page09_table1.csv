@@ -1,0 +1,39 @@
+M.Zebaetal.,col2,col3,col4,col5,col6,col7,Expert System,s With Applications 329 (,2026) 132966
+Fig. 3. Illustrative,examples of pro,position-level factua,l verificat,ion outcomes are sh,own here. Each ro,w shows a pro,position base,"d on a summary, its E",HR reference
+"statement, and th",e factual verdict,that was given aft,er runnin,g through the fact-c,hecking module.,The figure sh,ows differen,t kinds of consistency,checks that
+the verification en,gine does. A few,of the checks are,shown h,"ere, such as numeric","al, presence, tem","poral, negati","on, implicatio","n, and mutual exclus",ivity checks.
+Propositions failin,g one or more c,hecks are marked a,s Not Su,"pported, and those",fully aligned and,validated ag,ainst the EHR,are labeled as Suppo,rted. These
+highlight the dete,rministic operatio,n of the multi-layer,ed fact-ch,ecking pipeline.,,,,,
+Mutual Exclusivit,y Check:. Some,clinical states can,not logic,ally co-occur,Presence Check,(Omission D,etection):. F,"inally, to detect cl",inically im-
+at the same tim,e. The mutual,exclusivity chec,k flags,incompatible,portant omissio,"ns, we perfo",rm a prese,nce check over all,EHR propo-
+propositions tha,t are assigned id,entical or overlap,ping tim,e markers. If,sitions that do,not have a h,igh-similarit,y counterpart in th,e summary.
+two attributes 𝑎,𝑆 and 𝑎𝑆 are kn,own to be mutual,ly exclus,ive but share,If an EHR propo,"sition ((𝑒𝑆, 𝑎",𝑆)) exists fo,"r a key diagnosis, tr","eatment, or"
+𝑖,𝑗,,,,,𝑖,𝑖,,
+thesametime 𝑆,"(Eq.(12)),an",EXCLUSIVITY-FAI,Lisraise,d.,event but no co,rresponding,"pair (𝑒𝑆, 𝑎𝑆)",can be found in th,"e summary,"
+𝑡,,,,,,,𝑖 𝑖,,
+(𝑎𝑆 ⟂𝑎𝑆) ∧(𝑡𝑆 = 𝑖 𝑗 𝑖,𝑡𝑆) ⇒EXCLUSI 𝑗,"VITY-FAIL,",,(12),a PRESENCE-FA,IL is raised,(Eq. 14):,,
+"Forexample,","“intubated""and",“spontaneouslyb,reathing,"onroomair""",𝐸 𝐸 an,d 𝑆 𝑆,,,(14)
+,,,,,"(𝑒 , 𝑎 ) ∈𝑃 𝑗 𝑗 𝐸","(𝑒 , 𝑎 ) ∉ 𝑖 𝑖",𝑃 ⇒PRESE 𝑆,NCE-FAIL.,
+recorded at the,same time viola,"te exclusivity, as",do “NPO,""" (nothing by",,,,,
+mouth) and “to,lerating regular,"oral diet"" for th",e same t,ime interval.,"For example, if",the EHR con,tains “IV an,tibiotics administer,ed for three
+This check enco,des simple but,robust clinical co,nstraints,that are not,"days"" but the su",mmary doe,s not mentio,n antibiotic therap,"y at all, the"
+captured by sem,antic similarity,alone.,,,omission is flag,ged as a pr,esence failu,"re (Fig. 3, exampl",e (2)). This
+,,,,,check guards ag,ainst errors,of omission,and ensures that es,sential clin-
+Numerical Consis,tency Check:. S,emantic similarit,y is not,sufficient for,ical events are,not silently d,ropped from,the generated sum,mary.
+quantitative stat,"ements, which",must also match,their nu,meric values,Propositions,that fail on,e or more o,f these checks are,labeled Not
+and units. The n,umerical consist,ency check compa,res the v,alue 𝑣𝑆 in the,"Supported, whe",reas those t,hat pass all,applicable checks,are labeled
+summary with 𝑣,𝐸 in the EHR for,the same entity an,d attribu,𝑖 te (Eq. (13)).,Supported. The,combined u,se of pairwi,se logical checks an,d the pres-
+𝑗 A mismatch in v,alue or unit trig,gers a NUMERICAL,-FAIL.,,ence check ena,bles the fact,-checking m,odule to capture b,oth explicit
+( ) (,,),,,contradictions,and clinicall,y important,omissions at the,proposition
+𝑣𝑆 ≠𝑣𝐸 for 𝑖 𝑗,𝑒𝑆 = 𝑒𝐸∧𝑎𝑆 = 𝑎 𝑖 𝑗 𝑖,𝐸 . 𝑗,,(13),level.,,,,
+"For example, if",the summary s,tates “creatinine,1.2 mg/d,"L"" while the",,,,,
+EHR reports “c,reatinine 2.1 m,"g/dL"" for the sa",me time,"point, or if",,,,,
+,,,,,3.2.4. Verdict g,eneration,,,
+the summary re,ports “blood pr,"essure 120/80""",when the,EHR shows,Each summ,ary propositi,on receives,a final verdict usin,g the inte-
+"“180/100"", the",propositions ar,e numerically inc,onsisten,"t (Fig. 3, ex-",grated outcome,s of semantic,", numerical,",and logical validati,on. The ver-
+ample 1). This c,heck ensures th,at detailed quant,itative i,nformation is,dict is assigned,as shown in,Eq. (15),,
+faithfully copied Propositions,rather than loo that fail to pass,sely paraphrased. one or more chec,ks are m,arked as,{ Supp,orted,ifaligneda,ndvalidated,
+Supported and c,an be further pa,ssed to expert mo,deration,Not . This layered,𝑉(𝑝𝑆) = 𝑖 Not,", Supported,",otherwise.,",",(15)
+verification proc,ess systematical,"ly finds, labels, a",nd record,s factual and,,,,,
+logical inconsist,encies to ensure,that the generat,ed clinic,al summaries,Fig. 3 provides,illustrations,of this deci,"sion process, showi",ng proposi-
+remain reliable,and accurate for,decision support,.,,tions that were,verified as s,upported or,flagged as not supp,orted under

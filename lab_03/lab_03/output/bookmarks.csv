@@ -1,0 +1,41 @@
+level,title,page
+0,Mitigating hallucinations in healthcare LLMs with granular fact-checking and domain-specific adaptation,1
+1,    1 Introduction,1
+1,    2 Related work,2
+2,        2.1 Hallucination in medical large language models,3
+2,        2.2 Automated fact-checking & NLI-based verification,3
+2,        2.3 Evaluation and hallucination mitigation strategies,3
+2,        2.4 Domain-specific error detection and correction,4
+1,    3 Methodology,4
+2,        3.1 Medical summary generation,4
+3,            3.1.1 Parameter-efficient adaptation using low-rank adaptation (LoRA),4
+3,            3.1.2 Optimization setup,7
+2,        3.2 Fact checking module,7
+3,            3.2.1 Fact and claim extraction,7
+3,            3.2.2 Fact comparison,8
+3,            3.2.3 Contradictions and consistency check,8
+3,            3.2.4 Verdict generation,9
+2,        3.3 Verification system integration,10
+1,    4 Experiments,10
+2,        4.1 Dataset,10
+2,        4.2 Preprocessing,10
+2,        4.3 Training setup,10
+2,        4.4 Training pipeline,10
+2,        4.5 Evaluation method,10
+2,        4.6 Integration of the verification system,12
+2,        4.7 Clinical expert evaluation,12
+1,    5 Results,12
+2,        5.0.1 Training loss convergence,12
+2,        5.1 LLM summarization performance,12
+2,        5.2 Fact checker performance,14
+2,        5.3 Comparison with existing literature,14
+1,    6 Discussion and future work,14
+1,    7 Conclusion,15
+1,    Ethical approval,16
+1,    Data availability,16
+1,    Funding,16
+1,    CRediT authorship contribution statement,16
+1,    Declaration of competing interest,16
+1,    Acknowledgments,16
+1,    Appendix A,17
+1,    References,18

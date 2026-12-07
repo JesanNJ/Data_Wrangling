@@ -1,0 +1,68 @@
+M.Zebaetal.,col2,col3,col4,col5,Expert Syste,ms With Applications 3,29 (2026) 132966
+trieval augmentatio,"n, self-reflec","tion, RAG, rapid eng","ineering, and un-",structured EHR pr,"opositions, aiming t",o maximise transp,"arency, repro-"
+certainty calibratio,n. These me,thods often address su,rface-level factu-,"ducibility, and clin",ical interpretability.,,
+ality without ensur,ing multi-st,ep logical consistency,. Further reviews,,,,
+"(Huang et al., 202",3; Vykopal,"et al., 2024) emphas",ize limitations in,,,,
+,,,,3. Methodology,,,
+"evaluation metrics,",domain-spec,"ific datasets, and RAG",implementations.,,,,
+These highlight the,need for ro,"bust, interpretable ve",rification tools in,The complete,architecture of our,proposed work is,illustrated in
+specialized sectors.,,,,Fig.2.Itisdesign,edtobemodularan,dcanbeusedwi,thanyLLMto
+,,,,assess the accuracy,of the summaries.,Our proposed wor,k consists of a
+,,,,medical domain-sp,ecialized summariza,tion model that is,capable of pro-
+2.4. Domain-specifi,c error detecti,on and correction,,ducing factually co,rrect summaries com,pared to other gen,eral models in
+,,,,this domain. It also,includes a fact-che,cking module desi,gned with dis-
+"In clinical NLP,",contextual e,rror detection and cor,rection are indis-,crete logic and vari,ous consistency chec,"ks, performed wit",hout the use of
+pensable. The top,performer in,the MEDIQA-CORR 2,024 shared chal-,an LLM. These two,primary modules are,integrated to form,a system that
+lenge was achieved,using ensem,bles of LLMs (GPT-3.5,", GPT-4, Claude),",functions reliably.,Each of the modul,es is independent;,"however, the"
+"NER tools, and kn",owledge grap,hs (MeSH) (Ben Aba,"cha et al., 2024).",proposed method i,s considered an effec,tive system if used,together. The
+"However, these te",chniques fre,quently rely on exter,nal retrieval and,verification modul,e works as a layer to,validate the sum,maries against
+"LLMs, which limit",scalability a,nd interpretability. K,im et al. (2025),"the ground truths,",which are the respe,ctive EHRs. This,minimizes hal-
+highlighted that m,inor fabricat,ed details in clinical,prompts can trig-,lucinations and m,akes LLM-generated,summaries reliab,le for medical
+ger hallucinations a,nd emphasiz,ed the need for system,atic verifications,decisions.,,,
+at the proposition-l,evel in medi,"cal LLMs (Kim et al., 2",025).,The evaluation,framework assesses,clinical accuracy,at the level of
+Zhang et al. (20,24) introduc,"ed DOSSIER, a privac",y-preserving fact-,discrete atomic uni,ts of the summaries,", rather than comp",lete sentences
+checking framewor,k for Electr,onic Health Records,(EHRs) that uses,or entire document,s. These units are ca,lled “propositions.,""" They include"
+dual-layered neural,"verification,",entailment-based che,"cks, and retrieval-",specific statements,such as “patient di,agnosed with pne,"umonia,"" “pre-"
+augmented verifica,tion. Howe,"ver, DOSSIER relies",heavily on large,scribed 20 mg lisin,"opril daily,"" or “hem",oglobin measured,"at 8.2 g/dL."" In"
+neural components,and compl,ex cryptographic pro,"tocols, making it","this way, our meth",od can compare them,systematically on,e by one. Both
+"resource-intensive,","opaque, and",potentially less reprod,"ucible, with risks",generated summar,ies and source EHRs,are converted int,o propositions.
+of hallucinations an,d model drif,t. These limitations po,int to the need for,This also ensures th,at the fact-checking,module operates,independently
+lighter-weight and,more transp,arent fact-checking pi,"pelines, for exam-",and can verify any,summary generated,by an LLM. Howev,"er, our trained"
+"ple, by combining s",ecure data-ac,cess mechanisms with,"simpler, modular",LLM performs bett,er in generating sum,maries that are fac,tually correct.
+verifiers whose beh,avior can be,systematically audited,". In our work, we",The generator star,ts with a summary o,f clinical notes. A,"fter that, both"
+follow this directio,n by replaci,ng neural verifiers wit,h discrete logical,the EHR and the te,xt that was written,are broken down i,nto structured
+checks over structu,red EHR pro,"positions, while rema",ining compatible,propositions. We th,en use different con,"sistency metrics, s",uch as lexical-
+with privacy-preser,ving deploy,"ment. More broadly, f",uture frameworks,semantic similarity,", numerical cohesiv","eness, and tempo",ral and logical
+could explore distill,ation of veri,"fication models, hybri",d neural-symbolic,"consistency, to eva",luate these propositi,ons. Each proposit,ion gets a ver-
+"architectures, or st",andardized e,valuation protocols t,o improve repro-,dict that states wh,ether it is supported,or not.,
+ducibility while pre,serving stro,ng privacy guarantees,in EHR-scale de-,This evaluation,is performed entirel,y without the help,"of LLMs, guar-"
+ployments.,,,,anteeing robustnes,s and adaptability b,y employing med,ical synonyms
+Complementary,to these EH,"R-focused frameworks,",researchers have,as necessary and m,aintaining consiste,"ncy in lab values,","doses, and di-"
+also been diving i,nto LLM-bas,ed evaluator systems,"in recent times,","agnoses, both logic",ally and numericall,y.,
+such as BrainLlam,a and SemEv,al. BrainLlama achie,ved accuracies of,,,,
+0.62 (model-agnost,ic) and 0.67,(model-aware) in Sem,"Eval-2024 (Siino,",,,,
+"2024), while Mistr",al-7B reache,d 0.73 (English) and,0.76 (Swedish) in,3.1. Medical summ,ary generation,,
+the ELOQUENT 20,24 Hallucina,tion Detection task (S,"iino & Tinnirello,",,,,
+2024). Despite ada,"ptability, the",se systems are prompt,-sensitive and in-,We carried ou,t a few initial expe,riments to devel,op and test a
+consistent across do,mains.,,,domain-specific su,mmarization model,that could turn,raw EHR nar-
+Although frame,works like D,OSSIER improve verifi,cation and Brain-,ratives into clinica,lly coherent dischar,ge summaries. W,e prepared the
+Llama or Mistral-7B,enhance ev,"aluation adaptability,",their dependence,"dataset, pre-proces","sed it, and changed",the LLaMA-3.1 (8,B parameters)
+onLLMreasoningc,ancreateso,meopacity.Ourpropo,sedLLM-freeval-,model to use param,eter-efficient fine-t,uning.,
+idation framework,uses structur,ed EHR data and logi,cal verification to,,,,
+ensure transparenc,"y, reproducib","ility, and reliability.",,3.1.1. Parameter-e,fficient adaptation usi,ng low-rank adapta,tion (LoRA)
+Table 1 summa,rises the mai,n characteristics of p,rior work on hal-,Fine-tuning all,parameters of billi,on-scale large lan,guage models
+lucination detectio,"n, factuality","evaluation, and medi",cal fact-checking,(LLMs) such as LL,aMA-3.1 (8B param,eters) is computat,ionally expen-
+in relation to our s,etting. Surve,"ys (Ji et al., 2023; Ra","wte et al., 2023)-",sive and memory-,"intensive, particular",ly for domain-sp,ecific applica-
+"(Huang et al., 2023",) provide hig,h-level taxonomies an,d highlight hallu-,tions. To mitigate,"these constraints,","we adopt LoRA,",a parameter-
+cination as a centra,"l challenge,",while methods such a,s Med-HALT (Pal,efficient fine-tunin,g approach that en,ables domain ada,ptation by in-
+"et al., 2023), FACT",PICO (Josep,"h et al., 2024), and H",ealthFC (Vladika,troducing a limited,number of trainabl,e parameters whi,le keeping the
+"et al., 2023) focus",on medical b,enchmarks and claim,verification with-,original pre-trained,weights frozen. LoR,A achieves this by,incorporating
+out operating direc,tly on EHR-,derived structures. Fra,meworks such as,low-rank decompo,sition within selecte,"d linear layers, eff",ectively reduc-
+CHECK (Garcia-Fer,nandez et al.,", 2025), DOSSIER (Zh","ang et al., 2024),",ing training cost wi,thout degrading mo,del performance.,We specifically
+MiniCheck (Tang e,"t al., 2024),",GraphCheck (Chen et,"al., 2025b), and",adopt LoRA over,other parameter-effi,"cient methods, su","ch as QLoRA,"
+LLM-based evaluat,or systems (,"Siino, 2024; Siino &","Tinnirello, 2024)",because our experi,mental setup did not,require 4-bit qua,ntization to re-
+demonstrate power,ful neural or,LLM-centric verificat,"ion pipelines, but",solve memory con,"straints, and LoRA",avoids potential a,ccuracy losses
+often remain opaq,"ue, computa","tionally intensive, a",nd less suited to,introduced by low-,bit quantization. Lo,RA provides stable,", full-precision"
+privacy-preserving,deployment,at EHR scale. In contr,"ast, our approach","training dynamics,",which are beneficia,l in domain-speci,alized settings.
+is designed to co,mplement c,ompetitive LLM-base,d summarisation,"Moreover, LoRA’s",simplicity makes it,well-suited for o,ur fine-tuning
+"with an LLM-free,",proposition-,level verification mo,dule grounded in,pipeline.,,,

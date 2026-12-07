@@ -1,0 +1,1664 @@
+===== PAGE 1 =====
+Expert Systems With Applications 329 (2026) 132966
+Contents lists available at ScienceDirect
+Expert Systems With Applications
+journal homepage: www.elsevier.com/locate/eswa
+Mitigating hallucinations in healthcare LLMs with granular fact-checking
+and domain-specific adaptation
+Musarrat Zeba a,b, Abdullah Al Mamuna,b, Kishoar Jahan Titheea,c, Debopom Sutradhara,b,
+Mohaimenul Azam Khan Raiaan d,∗, Saddam Muktae, Reem E. Mohamedf, Md Rafiqul Islamg,
+Yakub Sebastian g, Mukhtar Hussainf, Sami Azam g,∗
+aApplied Artificial Intelligence and Intelligent Systems (AAIINS) Laboratory, Dhaka, 1217, Bangladesh
+bDepartment of Computer Science and Engineering, United International University, Dhaka, 1212, Bangladesh
+cDepartment of Computer Science and Engineering, Daffodil International University, Dhaka, 1341, Bangladesh
+dDepartment of Data Science and Artificial Intelligence, Monash University, Clayton, VIC, 3153, Australia
+eDepartment of Software Engineering, Lappeenranta-Lahti University of Technology, Lappeenranta, 53850, Finland
+fFaculty of Science and Information Technology, Charles Darwin University, Sydney, NSW, Australia
+gFaculty of Science and Technology, Charles Darwin University, Casuarina, NT, 0909, Australia
+a r t i c l e i n f o a b s t r a c t
+Keywords: In healthcare, it is essential for any Large Language Model (LLM)-generated output to be reliable and accurate,
+Large language models particularly in cases involving decision-making and patient safety. However, the outputs are often unreliable
+Hallucination mitigation in such critical areas due to the risk of hallucinated outputs from the LLMs. To address this issue, we propose
+Clinical text summarization
+a fact-checking module that operates independently of any LLM, along with a domain-specific summarization
+Fact-checking
+model designed to minimize hallucination rates. Our model is fine-tuned using Low-Rank Adaptation (LoRA) on
+Domain-specific adaptation
+the MIMIC-III dataset and is paired with the fact-checking module, which uses numerical tests for correctness
+and logical checks at a granular level through discrete logic in natural language processing (NLP) to validate
+facts against electronic health records (EHRs). We trained the LLM on the full MIMIC-III dataset. For evaluation
+of the fact-checking module, we sampled 104 summaries, extracted them into 3786 propositions, and used these
+as facts. The fact-checking module achieves a precision of 0.8904, a recall of 0.8234, and an F1-score of 0.8556.
+Additionally, the LLM summary achieves a ROUGE-1 score of 0.5797 and a BERTScore of 0.9120 for summary
+quality.
+1. Introduction This phenomenon involves the confident creation of information that
+is either unverified or completely false (Heo et al., 2025). It represents
+The medical sector is rapidly adopting Artificial Intelligence (AI) a significant hurdle for the use of LLMs in clinical practice (Pal et al.,
+nowadays, but there are issues regarding the reliability of the outputs 2023). In the healthcare domain, minor inaccuracies such as incorrect
+in the real-world use case (Han et al., 2025a; Lin & Kuo, 2025). Large dosage of medications, invented diagnoses, or distorted laboratory val-
+language models (LLMs) usually have great contributions in healthcare ues can have serious consequences for patient safety and disrupt clinical
+when used (Xu et al., 2025). However, hallucinations are a major draw- workflows that can drastically erode trust in AI-assisted decision-making
+back in the use of LLMs in these sectors (Kim et al., 2025). Because, as a (Geroimenko, 2025; Lv et al., 2025).
+safety-critical domain, healthcare can not tolerate diagnostic or factual The exciting potential and challenges of large language models
+errors (Li et al., 2025). Therefore, critical areas are often not encouraged (LLMs) in healthcare are now coming to light through recent research
+to use and depend on these AI tools. Studies reveal frequent factual er- (Karabacak & Margetis, 2023; Lv et al., 2025; Wu et al., 2025). For
+rors in LLM-generated clinical summaries, and patient reports. These instance, Med-PaLM 2 has shown strong reasoning abilities in clinical
+errors further reduce clinician trust and slow adoption in practice (Kim question answering. They have demonstrated exceptional performance
+et al., 2025). and have showcased how specialized models can help with reasoning
+Hallucination continues to be a fundamental challenge despite the in complex clinical situations (Singhal et al., 2023). To improve both
+rapid advancement of LLMs (Maynez et al., 2020; Rawte et al., 2023). the contextual accuracy and the readability of medical texts, Clinical-
+∗ Correspondeing authors.
+E-mail addresses: mohaimenul.raiaan@monash.edu (M.A.K. Raiaan), sami.azam@cdu.edu.au (S. Azam).
+https://doi.org/10.1016/j.eswa.2026.132966
+Received 12 January 2026; Received in revised form 25 April 2026; Accepted 19 May 2026
+Available online 22 May 2026
+0957-4174/© 2026 The Author(s). Published by Elsevier Ltd. This is an open access article under the CC BY license ( http://creativecommons.org/licenses/by/4.0/ ).
+
+===== PAGE 2 =====
+M. Zeba et al. Expert Systems With Applications 329 (2026) 132966
+Fig. 1. The figure shows a comparison between traditional LLM-only summarization in healthcare and our proposed LLM with the integration of the Fact-checking
+module. The left side shows that the conventional LLMs may produce hallucinated outputs, which can be factually incorrect (e.g., incorrect medication dosage is
+wrong). These errors can lead to risky medical decisions. On the other hand, the right side shows the illustration of the benefit of using a fine-tuned specific LLM
+with the fact-checking module that verifies each claim against the EHR data.
+GPT has also been introduced. It adapts general LLMs to create radiol- tions, it supports learning from diverse medical scenarios. The approach
+ogy and discharge summaries (Wang et al., 2023). Similarly, some ef- focuses on structured representations of clinical information, which en-
+forts in medical summarization by Tang et al. (2023), Xu et al. (2024), ables it to operate across varied medical contexts. For clarity of presen-
+and Lin and Kuo (2025) demonstrate the utility of LLMs in condensing tation, selected examples are included throughout the paper to illustrate
+lengthy clinical notes into concise narratives that aid communication be- the behavior of the system at the proposition level.
+tween healthcare providers. Hallucination detection and factuality veri- Clinical decision-making is heavily based on accurate summaries of
+fication frameworks, including CHECK (Garcia-Fernandez et al., 2025), Electronic Health Records (EHRs). Traditional language models gen-
+retrieval-augmented generation methods (Kong et al., 2025; Lewis et al., erate these summaries, but often introduce errors, such as incorrect
+2020; Shuster et al., 2021), graph based methods (Chen et al., 2025a; dosages or diagnoses. These errors can be risky to patients. Our ap-
+Kong et al., 2025), multi-agent approach (Shi et al., 2025) and survey proach solves this problem by combining a specialized LLaMA model
+analyzes (Huang et al., 2025; Ji et al., 2023), highlight ongoing efforts with a fact-checking module. Together, these two combine to minimize
+to reduce errors and improve reliability, which eventually extend their hallucinations as well as flag the ones that yet remain. Fig. 1 shows how,
+focus beyond mere summarization. Therefore, the key question is not in the traditional method, errors, such as incorrect dosages, can lead to
+whether LLMs can write convincing medical text, but whether clini- harmful clinical decisions. In contrast, our method ensures that every
+cians and researchers can place their trust in the results these models fact is validated against the original EHR. This allows clinicians to rely
+provide. on LLM-generated summaries and outcomes for their accurate results.
+Despite these advances, some crucial limitations remain. Studies con- The main contributions of this work are as follows.
+sistently show that even leading-edge LLMs hallucinate in 2-5% of the
+generated medical summaries, with ingenious inaccuracies often escap- • Introduces an LLMs-free Fact-Checking module that applies discrete
+ing the notice of the clinician (Tang et al., 2023; Xu et al., 2024). A logic to evaluate negation, implication, temporal consistency, nu-
+widely cited investigation reported that more than 40% of the sum- merical checks, and cosine similarity for assigning verdicts, system-
+maries generated by an LLM contained factual errors, ranging from in- atically verifying each proposition claim in a summary against the
+correct prescriptions to fabricated diagnoses (Tang et al., 2023). corresponding patient’s EHRs with transparency and independence
+In this work, we address these limitations by introducing an LLM- from additional LLMs.
+free fact-checking system for clinical text verification. Unlike previous • Proposes a deterministic verification mechanism that breaks down
+approaches, our pipeline eliminates LLM dependency during the evalua- both generated summaries and EHRs into atomic propositions, al-
+tion stage, replacing it with a deterministic and transparent mechanism lowing one-to-one comparisons for independent fact-checking at a
+that combines several propositional logical consistency checks together granular level.
+to work as a whole. In parallel, we fine-tuned a domain-specialized gen- • Develops a domain-specific summarization model by fine-tuning
+erator on more than 40,000 patient records from the MIMIC-III dataset LLaMA-3.1-8B with Low-Rank Adaptation (LoRA) on 26,104 MIMIC-
+(Johnson et al., 2016a), from which 26,104 discharge summaries were III discharge summaries, enabling efficient adaptation and generat-
+extracted for training and evaluation, using LoRA (Hu et al., 2022), a ing clinically accurate summaries with reduced hallucination rates.
+parameter-efficient fine-tuning technique that injects lightweight rank-
+decomposition matrices into pre-trained weights. This approach enables 2. Related work
+effective domain adaptation while significantly reducing computational
+overhead, resulting in clinically grounded summaries with fewer hallu- Over the last two decades, Natural Language Processing (NLP) and
+cinations at the generation stage. LLMs have advanced from rule-based systems to neural architectures ca-
+As the framework is developed using the MIMIC-III dataset (John- pable of generating fluent and contextually coherent text. Despite these
+son et al., 2016a), which consists of large-scale clinical data covering advances, their use in healthcare is limited due to concerns about re-
+a broad range of patient conditions, treatments, and clinical observa- liability, interpretability, and ethical issues, with hallucination being a
+2
+
+===== PAGE 3 =====
+M. Zeba et al. Expert Systems With Applications 329 (2026) 132966
+major barrier to adoption. In this section, we present a review of recent detection achieved a remarkable 35% increase. This black-box nature
+studies on hallucination detection, fact verification, and error correc- and the reliance on model agreement rather than grounding in sources
+tion in clinical NLP and highlight approaches such as automated fact- can limit its trustworthiness in clinical settings.
+checking with natural language inference (NLI), LLM-based and LLM- Hallucination detection without external resources has been further
+free verification pipelines, error mitigation strategies, and proposition- advanced by recent zero-knowledge detection frameworks like Finch-Zk
+level consistency checking. (Goel et al., 2025) and Counterfactual Probing (Feng, 2025). Finch-Zk
+compares responses from multiple models for consistency to improve
+2.1. Hallucination in medical large language models F1 detection by 6-39%, while Counterfactual Probing dynamically em-
+ploys slightly modified statements and analyzes model confidence shifts,
+LLMs have achieved great success in various natural language tasks. which reduces hallucinations by about 24.5% without the need for re-
+This improvement helps the healthcare industry by providing opportuni- training. Identifying inconsistencies is the main focus of both methods,
+ties, such as clinical decision making and automated summary process- rather than fixing or establishing their foundation. Therefore, they can
+ing of patient records (Yang et al., 2023). However, the implications are point out differences, but cannot truly guarantee that everything aligns
+limited in the healthcare sector due to the tendency to generate halluci- with clinical facts.
+nated or unsupported statements (Ong et al., 2024; Zhao et al., 2024).
+Several studies have focused on detecting or mitigating such factual in- 2.2. Automated fact-checking & NLI-based verification
+consistencies.
+Joseph et al. (2024) introduced the FACTPICO benchmark, a frame- Accuracy alone at the surface level does not guarantee the trustwor-
+work aimed at evaluating how well medical summaries generated by thiness of generated content. Automated fact-checking and Natural Lan-
+LLMs like GPT-4, LLaMA-2, and Alpaca align with factual information guage Inference (NLI) based methods are important for verifying gener-
+using the PICO (Population, Intervention, Comparator, Outcome) struc- ated information with reliable sources (Vladika et al., 2023), especially
+ture. Their results showed a trade-off between factual accuracy and in medicine, where factual errors can endanger patient safety. Fact-
+linguistic fluency: Alpaca was more accurate but less coherent, while checking goes far beyond just creating language models. The process
+LLaMA-2 and GPT-4 were more fluent but prone to errors, with halluci- entails breaking down the text into distinct claims and cross-referencing
+nation rates of LLaMA-2 reaching 38%. While the PICO-based evaluation them with organized sources of knowledge or retrieved data (Kang et al.,
+aligned better with clinician judgments than generic automatic metrics, 2023).
+the reliance on a small set of high-level PICO elements introduces im- Thorne and Vlachos (Thorne & Vlachos, 2018) provided a func-
+portant limitations. Many clinically relevant hallucinations, such as mis- tional survey of automated fact-checking, highlighting challenges such
+stated temporal qualifiers, incorrect dosages, or omitted comorbidities, as claim ambiguity, evidence attribution, and multi-step reasoning. Al-
+may not alter the P, I, C, or O labels and therefore remain invisible to though fundamental, these methods were designed for open-domain
+the benchmark. Moreover, mapping long free-text summaries into dis- tasks and lack direct applicability to clinical contexts requiring domain-
+crete PICO fields is inherently lossy and can collapse multiple distinct specific reasoning.
+factual propositions into a single category, making it difficult to assess Quelle and Bovet (2024) explored the ReAct framework to evalu-
+whether each statement in the summary is grounded in the underlying ate GPT-3.5 and GPT-4 in fact-checking with and without external evi-
+evidence. Consequently, FACTPICO is more suitable for coarse-grained dence. In particular, when contextual evidence was dynamically recov-
+evaluation of summary fidelity than for instance-level inconsistency de- ered, GPT-4 showed a significant improvement over GPT-3.5. However,
+tection, which motivates finer-grained, proposition-level fact-checking this framework remains LLM-dependent for both reasoning and veri-
+approaches. fication, making it vulnerable to evaluator-induced hallucinations and
+Hegselmann et al. (2024) fine-tuned LLaMA-2 and GPT-4 using limiting reproducibility.
+hallucination-free training data from MIMIC-IV discharge summaries. Graph-based fact-checking techniques are becoming more popular,
+Their focus on a data-centric strategy, which includes annotated datasets such as MiniCheck (Tang et al., 2024), and GraphCheck (Chen et al.,
+with token-level hallucination labels and comprehensive evaluation pro- 2025b). MiniCheck decomposes documents and statements into individ-
+cesses, substantially lowered factual errors yet preserved clinical con- ual claims, while GraphCheck enhances model inputs by incorporating
+tent. However, this approach remains primarily data-centric and does extracted knowledge graphs, which helps with multihop logical reason-
+not directly address independent factual verification, leaving residual ing. In both the general and medical fields, the approaches performed
+hallucination risks. better than the baseline models. However, these methods rely on LLM
+Garcia-Fernandez et al. (2025) presented CHECK, a continuous learn- evaluation and black-box reasoning, reducing transparency and repro-
+ing approach that combines information-theoretic classifiers with spe- ducibility in clinical applications.
+cially designed clinical databases to address hallucinations in large mod- Similarly, Košprdic´ et al. (2024) developed a DeBERTa-based NLI
+els such as LLaMA3.3-70B-Instruct. When tested in clinical trial ques- model trained on the HealthVer dataset. This model managed to verify
+tions, CHECK improved the performance of GPT-4o on USMLE-like health-related claims with a weighted F1 of 0.44 and accuracy of 0.50,
+standards (achieving 92.1%), decreased hallucination rates from 31% while GPT-4 models outperformed others in entailment-based evalua-
+to 0.3% and had classifier AUCs of 0.95-0.96%. tions. Even with these advances, overall performance remains modest,
+Regardless of its great reasoning abilities, Llama3.3-70B is compu- and reliance on opaque model reasoning limits interpretability and re-
+tationally costly, difficult to fine-tune, and less practical for domain- producibility, potentially undermining clinician trust.
+specific research due to its massive parameter size (Garcia-Fernandez
+et al., 2025; Red Hat Developer, 2024). Llama3-8B, on the other hand, 2.3. Evaluation and hallucination mitigation strategies
+serves as a fair compromise between accuracy and efficiency, allowing
+faster adaptation to specialized medical datasets, such as MIMIC, with- Evaluating hallucinations and creating mitigation strategies are cru-
+out requiring unreasonably high processing resources (DSS Solutions, cial to making LLMs reliable in healthcare. Unchecked hallucinations
+2024). can lead to suggestions that are misleading or incorrect, jeopardizing
+Sawczyn et al. (2025) introduced a technique known as Fact- patient safety (Thirunavukarasu et al., 2023). As clinical text generation
+SelfCheck, which is a black-box, sampling-based framework that con- differs from open-domain generation, it requires eloquent language, rig-
+verts text into triple representations of knowledge graphs and checks orous factual accuracy, and logical coherence (Ji et al., 2023).
+for consistency between various model outputs. Compared to sentence- Surveys such as those by Tonmoy et al. (2024) highlight data-centric
+level methods that only improved factual accuracy by 8%, this fact-level and model inference-based mitigation approaches, which include re-
+3
+
+===== PAGE 4 =====
+M. Zeba et al. Expert Systems With Applications 329 (2026) 132966
+trieval augmentation, self-reflection, RAG, rapid engineering, and un- structured EHR propositions, aiming to maximise transparency, repro-
+certainty calibration. These methods often address surface-level factu- ducibility, and clinical interpretability.
+ality without ensuring multi-step logical consistency. Further reviews
+(Huang et al., 2023; Vykopal et al., 2024) emphasize limitations in
+3. Methodology
+evaluation metrics, domain-specific datasets, and RAG implementations.
+These highlight the need for robust, interpretable verification tools in
+The complete architecture of our proposed work is illustrated in
+specialized sectors.
+Fig. 2. It is designed to be modular and can be used with any LLM to
+assess the accuracy of the summaries. Our proposed work consists of a
+medical domain-specialized summarization model that is capable of pro-
+2.4. Domain-specific error detection and correction ducing factually correct summaries compared to other general models in
+this domain. It also includes a fact-checking module designed with dis-
+In clinical NLP, contextual error detection and correction are indis-
+crete logic and various consistency checks, performed without the use of
+pensable. The top performer in the MEDIQA-CORR 2024 shared chal-
+an LLM. These two primary modules are integrated to form a system that
+lenge was achieved using ensembles of LLMs (GPT-3.5, GPT-4, Claude),
+functions reliably. Each of the modules is independent; however, the
+NER tools, and knowledge graphs (MeSH) (Ben Abacha et al., 2024).
+proposed method is considered an effective system if used together. The
+However, these techniques frequently rely on external retrieval and
+verification module works as a layer to validate the summaries against
+LLMs, which limit scalability and interpretability. Kim et al. (2025)
+the ground truths, which are the respective EHRs. This minimizes hal-
+highlighted that minor fabricated details in clinical prompts can trig-
+lucinations and makes LLM-generated summaries reliable for medical
+ger hallucinations and emphasized the need for systematic verifications
+decisions.
+at the proposition-level in medical LLMs (Kim et al., 2025).
+The evaluation framework assesses clinical accuracy at the level of
+Zhang et al. (2024) introduced DOSSIER, a privacy-preserving fact-
+discrete atomic units of the summaries, rather than complete sentences
+checking framework for Electronic Health Records (EHRs) that uses
+or entire documents. These units are called “propositions." They include
+dual-layered neural verification, entailment-based checks, and retrieval-
+specific statements such as “patient diagnosed with pneumonia," “pre-
+augmented verification. However, DOSSIER relies heavily on large
+scribed 20mg lisinopril daily," or “hemoglobin measured at 8.2g/dL." In
+neural components and complex cryptographic protocols, making it
+this way, our method can compare them systematically one by one. Both
+resource-intensive, opaque, and potentially less reproducible, with risks
+generated summaries and source EHRs are converted into propositions.
+of hallucinations and model drift. These limitations point to the need for
+This also ensures that the fact-checking module operates independently
+lighter-weight and more transparent fact-checking pipelines, for exam-
+and can verify any summary generated by an LLM. However, our trained
+ple, by combining secure data-access mechanisms with simpler, modular
+LLM performs better in generating summaries that are factually correct.
+verifiers whose behavior can be systematically audited. In our work, we
+The generator starts with a summary of clinical notes. After that, both
+follow this direction by replacing neural verifiers with discrete logical
+the EHR and the text that was written are broken down into structured
+checks over structured EHR propositions, while remaining compatible
+propositions. We then use different consistency metrics, such as lexical-
+with privacy-preserving deployment. More broadly, future frameworks
+semantic similarity, numerical cohesiveness, and temporal and logical
+could explore distillation of verification models, hybrid neural-symbolic
+consistency, to evaluate these propositions. Each proposition gets a ver-
+architectures, or standardized evaluation protocols to improve repro-
+dict that states whether it is supported or not.
+ducibility while preserving strong privacy guarantees in EHR-scale de-
+This evaluation is performed entirely without the help of LLMs, guar-
+ployments.
+anteeing robustness and adaptability by employing medical synonyms
+Complementary to these EHR-focused frameworks, researchers have
+as necessary and maintaining consistency in lab values, doses, and di-
+also been diving into LLM-based evaluator systems in recent times,
+agnoses, both logically and numerically.
+such as BrainLlama and SemEval. BrainLlama achieved accuracies of
+0.62 (model-agnostic) and 0.67 (model-aware) in SemEval-2024 (Siino,
+2024), while Mistral-7B reached 0.73 (English) and 0.76 (Swedish) in 3.1. Medical summary generation
+the ELOQUENT 2024 Hallucination Detection task (Siino & Tinnirello,
+2024). Despite adaptability, these systems are prompt-sensitive and in-
+We carried out a few initial experiments to develop and test a
+consistent across domains.
+domain-specific summarization model that could turn raw EHR nar-
+Although frameworks like DOSSIER improve verification and Brain-
+ratives into clinically coherent discharge summaries. We prepared the
+Llama or Mistral-7B enhance evaluation adaptability, their dependence
+dataset, pre-processed it, and changed the LLaMA-3.1 (8B parameters)
+on LLM reasoning can create some opacity. Our proposed LLM-free val-
+model to use parameter-efficient fine-tuning.
+idation framework uses structured EHR data and logical verification to
+ensure transparency, reproducibility, and reliability. 3.1.1. Parameter-efficient adaptation using low-rank adaptation (LoRA)
+Table 1 summarises the main characteristics of prior work on hal- Fine-tuning all parameters of billion-scale large language models
+lucination detection, factuality evaluation, and medical fact-checking (LLMs) such as LLaMA-3.1 (8B parameters) is computationally expen-
+in relation to our setting. Surveys (Ji et al., 2023; Rawte et al., 2023)- sive and memory-intensive, particularly for domain-specific applica-
+(Huang et al., 2023) provide high-level taxonomies and highlight hallu- tions. To mitigate these constraints, we adopt LoRA, a parameter-
+cination as a central challenge, while methods such as Med-HALT (Pal efficient fine-tuning approach that enables domain adaptation by in-
+et al., 2023), FACTPICO (Joseph et al., 2024), and HealthFC (Vladika troducing a limited number of trainable parameters while keeping the
+et al., 2023) focus on medical benchmarks and claim verification with- original pre-trained weights frozen. LoRA achieves this by incorporating
+out operating directly on EHR-derived structures. Frameworks such as low-rank decomposition within selected linear layers, effectively reduc-
+CHECK (Garcia-Fernandez et al., 2025), DOSSIER (Zhang et al., 2024), ing training cost without degrading model performance. We specifically
+MiniCheck (Tang et al., 2024), GraphCheck (Chen et al., 2025b), and adopt LoRA over other parameter-efficient methods, such as QLoRA,
+LLM-based evaluator systems (Siino, 2024; Siino & Tinnirello, 2024) because our experimental setup did not require 4-bit quantization to re-
+demonstrate powerful neural or LLM-centric verification pipelines, but solve memory constraints, and LoRA avoids potential accuracy losses
+often remain opaque, computationally intensive, and less suited to introduced by low-bit quantization. LoRA provides stable, full-precision
+privacy-preserving deployment at EHR scale. In contrast, our approach training dynamics, which are beneficial in domain-specialized settings.
+is designed to complement competitive LLM-based summarisation Moreover, LoRA’s simplicity makes it well-suited for our fine-tuning
+with an LLM-free, proposition-level verification module grounded in pipeline.
+4
+
+===== PAGE 5 =====
+M. Zeba et al.
+1 elbaT
+ot
+evitaler
+snoitatimil dna ,sMLL no ecnailer
+,smsinahcem
+noitacfiirev
+,ytiralunarg
+,gnittes ksat
+gnithgilhgih
+,gnikcehc-tcaf
+lacidem
+dna
+,noitaulave
+ytilautcaf
+,noitceted
+noitanicullah
+no
+krow
+roirp
+fo nosirapmoC
+.level-noitisoporp
+desoporp
+eht
+snoitatimil niaM
+shtgnerts
+yeK
+-irev
+ni sMLL fo esU
+msinahcem noitacfiireV
+ytiralunarG
+ksat
+/ gnittes yramirP
+)sfeR(
+kroW
+noitacfi
+-noitisoporp
+on ;niamod lacinilc-noN
+"ytilautcaf
+sv ssenlufhtiaf“ hsilbatsE
+refiirev-sa-MLL
+oN
+neewteb
+nosirapmoC
+level
+ecruos-yrammuS
+-irammus
+evitcartsbA
+)0202(
+.la te
+zenyaM
+-ive
+derutcurts
+ro RHE on ;skcehc level
+lacixel
+fo
+stimil wohs ;noitcnitsid
+)are MLL-erp(
+ssenlufhtiaf
+detar-namuh
+ssenlufhtiaf
+noitas
+ecned
+scirtem palrevo
+scirtem citamotua dna
+)swen(
+ton
+seod
+ti ;gnidnuorg RHE ticilpxe oN
+-hgih
+;kramhcneb
+desucof-lacideM
+eht
+sa sMLL sesU
+seborp
+taht kramhcneB
+level-tpmorp
+/
+rewsna-noitseuQ
+-lah
+niamod lacideM
+))3202(
+.la
+te
+laP( TLAH-deM
+laer
+rof
+enilepip noitacfiirev a edivorp
+no
+sMLL
+fo sedom eruliaf
+sthgil
+;sledom
+detaulave
+lacidem
+no snoitanicullah
+rof
+gnitset noitanicul
+seirammus ro stnemucod lacinilc
+egdelwonk lacinilc
+aiv
+si noitceted
+egdelwonk
+sMLL
+ngised
+kramhcneb
+-opmoc
+laruen dna sMLL no seileR
+detacided
+a sngised ;sucof lacideM
+desab-MLL(
+seY
+-ullah
+gniogno rof enilepiP
+level-tnemges
+/ ecnarettU
+-ullah
+suounitnoC
+zednanreF-aicraG
+(
+KCEHC
+yllaitnetop
+dna tnerapsnart ssel ;stnen
+krowemarf
+noitceted noitanicullah
+eht
+ni stnenopmoc
+-tim
+dna noitceted noitanic
+noitceted
+noitanic
+))5202(
+.la
+te
+ylerup
+ot derapmoc evisnetni-ecruoser
+)pool
+-tuo
+MLL dnuora noitagi
+rof
+noitanimile
+dna
+noitacfiirev cilobmys
+stup
+sMLL lacidem
+tsop
+snoitisoporp
+yfirev ylticilpxe ton oD
+gnidnuorg
+yb noitanicullah ecudeR
+rotareneg
+MLL( seY
+-neg
+detnemgua-laveirteR
+level-egassap
+/ ecnetneS
+evisnetni-egdelwonK
+.la
+te
+siweL
+( sdohtem
+GAR
+llits
+;erutcurts
+RHE ot deroliat ton ;coh
+ecnedive
+deveirter ni stuptuo
+)reveirter +
+-retxe
+etaroprocni :noitare
+lanoitasrevnoc
+/
+PLN
+))1202(
+.la
+te
+retsuhS
+,)0202(
+emit
+ecnerefni
+ta ruoivaheb MLL no yler
+-areneg
+ta stnemucod lan
+stnega
+emit noit
+-ni
+level-ecnatsni
+ynam ;deniarg-esraoC
+-cartsba
+OCIP
+lufgninaem yllacinilC
+-mus
+rof sMLL sesU
+-ive
+htiw seirammus ngilA
+-retnI
+,noitalupoP(
+level-OCIP
+lacidem
+fo ytilautcaF
+.la
+te
+hpesoJ
+( OCIPTCAF
+-idibromoc
+,emit ,egasod( seicnetsisnoc
+-inilc
+htiw
+tnemngila retteb
+;noit
+-aulave
+;noitasiram
+dna
+sdlefi OCIP aiv ecned
+)emoctuO
+,rotarapmoC
+,noitnev
+-asirammus
+ecnedive
+))4202(
+dengised
+ton ;leve lOCIP ta elbisivn i)seit
+-tem
+cireneg
+naht stnemgduj
+naic
+,desab-OCIP
+si noit
+scirtem desab-OCIP
+)egaugnal-nialp(
+noit
+gnikcehc
+noitisoporp elacs-RHE rof
+scir
+egduj-sa-MLL
+ton
+rehtar
+smialc htlaeh cilbup no sesucoF
+;noitacfiirev
+mialc-htlaeh ticilpxE
+-ILN(
+sledom larueN
+-salc
+dna ecnedive eveirteR
+level-mialC
+htlaeh
+fo noitacfiireV
+.la
+te
+akidalV
+( CFhtlaeH
+on
+;seirammus
+RHE cfiiceps-tneitap naht
+enicidem
+desab-ecnedive
+sesu
+)elyts
+-er/detroppus(
+mialc yfis
+-ecnedive
+htiw smialc
+))3202(
+ledom
+noitisoporp RHE derutcurts
+)detuf
+gnikcehc-tcaf desab
+lacinilc
+ot deroliat ton ;esoprup-lareneG
+-irev
+dednuorg-tnemucod
+,tneicffiE
+-uen
+dna sMLL sesU
+-tnemucod
+thgiewthgiL
+level-naps
+/ ecnetneS
+-tcaf
+tneicffiE
+.la
+te
+gnaT
+( kcehCiniM
+no
+seiler
+;erutcurts RHE ro seigolotno
+sksat
+ssorca elbalacs ;noitacfi
+sredocne lar
+MLL
+fo gnikcehc erawa
+sMLL
+fo gnikcehc
+))4202(
+stnenopmoc laruen
+stuptuo
+-ucod
+gnidnuorg
+no
+stnem
+era
+senilepip
+gninosaer dna noitcartxE
+seicnedneped
+egnar-gnol serutpaC
+noitcartxe
+larueN
+hparg
+egdelwonk a dliuB
+level-elpirt
+/
+hparG
+-tcaf
+txet mret-gnoL
+.la
+te
+nehC
+( kcehChparG
+-nitnoc
+;lacinilc yllacfiiceps ton ,xelpmoc
+snoitaler derutcurts
+dna
+-nosaer
+hparg dna
+-hparg
+mrofrep dna
+-xe
+htiw gnikcehc
+))b5202(
+stnenopmoc
+laruen no ecnailer deu
+gni
+skcehc derewop
+egdelwonk
+detcart shparg
+redrah
+dna ,euqapo ,evisnetni-ecruoseR
+-irp
+dna
+RHE
+rof dengised ylticilpxE
+srefiirev
+laruen( seY
+-acfiirev
+laruen reyal-lauD
+level-tnemges
+/ ecnetneS
+gnivreserp-ycavirP
+.la
+te
+gnahZ
+( REISSOD
+-otpyrc
++ laruen eht ,ecudorper ot
+tneitap
+fo
+noitcetorp gnorts
+;ycav
+tnemliatne
+dna
+-er
++ tnemliatne + noit
+rof
+gnikcehc-tcaf
+))4202(
+llits
+;ycnerapsnart
+secuder kcats cihparg
+atad
+)sledom
+gnivreserp-ycavirp
+;laveirt
+sRHE
+tfird ledom ot elbarenluv
+erutcetihcra
+-sae
+ton
+dna ,yltsoc ,citsinimreted-noN
+;stpmorp
+tpada ot ysae ;elbixelF
+-sa-MLL(
+seY
+tpmorp
+htiw egduj-sa-MLL
+level
+epyt-rorre
+/ ecnetneS
+-icullah
+desab-MLL
+desab-TPG
+/ AMaLLniarB
+-libicudorper
+dna ycavirp ;elbatidua yli
+sksat
+derahs ni evititepmoc
+)rotaulave
+desilaiceps
+/ gnireenigne
+ni
+noitceted noitan
+,)4202(
+oniiS
+( srotaulave
+tnemyolped
+lacinilc ni snrecnoc yti
+gnitpmorp
+,.g.e(
+skramhcneb
+))4202(
+ollerinniT
+dna
+oniiS
+)lavEmeS
+fo
+esu
+ticilpxe on ;cfiiceps-RHE toN
+-ucod
+hturt-dnuorg
+eriuqer ton
+oD
+sMLL
+elpitlum( seY
+aiv
+noitceted xob-kcalB
+level-ecnetnes
+/
+tcaF
+-icullah
+MLL lareneG
+ledom-ssorC
+,kcehCfleStcaF
+-ni
+detimil
+;ecnedive lacinilc derutcurts
+noitceted
+citsonga-ledom ;stnem
+)sledom
+elyts-ILN ro
+-ssorc
+,gniborp level-tcaf
+dna
+noitceted noitan
+lautcafretnuoC
+,ycnetsisnoc
+snaicinilc rof ytilibaterpret
+dna
+,ycnetsisnoc ledom
+noitagitim
+leoG
+;5202
+,gneF(
+gniborp
+seireuq lautcafretnuoc
+,.la
+te
+nyzcwaS
+;5202
+,.la
+te
+)5202
+llits
+era
+ssentsubor dna egarevoc eluR
+-fiirev
+eerf-MLL
+,dednuorg-RHE
+-acfiirev
+ni sMLL oN
+ot
+gnippam citsinimreteD
+-ytitne(
+level-noitisoporP
+-irammus
+lacinilC
+,level-noitisoporp(
+krow
+sihT
+ti
+;sniamod
+desilaiceps/erar ni detimil
+desab-elur
+elbaterpretni ;noitac
+rof
+ylno MLL( noit
+,laciremun
++ snoitisoporp
+)emit-eulav-etubirtta
+noitacfiirev
+noitas
+)rekcehc-tcaf
+eerf-MLL
+-xe
+noitisoporp
+fo ytilauq eht no sdneped
+-ycavirp
+rof elbatius ;skcehc
+)noitareneg
+-serp
+dna ,lacigol ,laropmet
+RHE tsniaga
+seigolotno dna noitcart
+tnemyolped
+elbatidua ,gnivreserp
+skcehc ecne
+Expert Systems With Applications 329 (2026) 132966
+5
+
+===== PAGE 6 =====
+M. Zeba et al. Expert Systems With Applications 329 (2026) 132966
+Fig. 2. The workflow illustrates how LoRA fine-tuning is applied to a large language model (LLM) to generate medical summaries from patient EHRs. The generated
+summaries and EHR source records are decomposed into structured propositions, which are then compared using consistency checkers to evaluate factual alignment.
+Contradictions and unsupported claims are identified through the logical consistency rules, which later result in a verdict assignment for each proposition (Supported
+or Not Supported).
+Theoretical Formulation of LoRA:. Consider a linear transformation in utilized in Eq. (3):
+a pre-trained neural model defined by a weight matrix 𝑊 ∈ℝ𝑑×𝑘. In 𝛼
+𝑦=𝑊𝑥+ 𝐴(𝐵⊤𝑥) (3)
+conventional fine-tuning, all entries of 𝑊 are updated during training. 𝑟
+LoRA, however, introduces a trainable low-rank update Δ𝑊, while pre- where 𝑥 represents the input of the layer. This formulation enables
+serving the original weights as static, defined in Eq. (1): LoRA to learn task-specific residual updates while maintaining the in-
+𝑊′=𝑊 +Δ𝑊, Δ𝑊 =𝐴𝐵⊤ (1)
+tegrity of the pre-trained representations. Gradients are propagated only
+through the matrices 𝐴 and 𝐵, leaving the frozen weights 𝑊 untouched.
+Here, 𝑊 denotes the frozen pre-trained weight matrix. 𝐴 and 𝐵 are low- This selective gradient propagation significantly reduces computational
+rank matrices that are learned during fine-tuning, where 𝐴∈ℝ𝑑×𝑟 and overhead and memory consumption compared to full fine-tuning.
+𝐵∈ℝ𝑘×𝑟 with 𝑟≪min(𝑑,𝑘). The hyperparameter 𝑟 represents the rank The optimization process is carried out using the AdamW optimizer
+of the decomposition and governs the additional parameter budget. with a learning rate ranging between 1×10−4 and 5×10−5, depending
+To control the magnitude of the learned adaptation, a scaling coef- on the complexity of the dataset and the stability of the convergence.
+ficient 𝛼 is introduced in Eq. (2): To further enhance computational efficiency, mixed-precision training
+𝑊′=𝑊 +
+𝛼
+𝐴𝐵⊤ (2)
+(fp16/bf16) is used, and a batch size between 4 and 16 is typically suffi-
+𝑟 cient to ensure stable convergence without overfitting. Upon completion
+This formulation drastically reduces the number of trainable param- of the fine-tuning, the learned low-rank parameters are merged with the
+eters from (𝑑𝑘) to (𝑟(𝑑+𝑘)), allowing efficient adaptation even for base model using the same transformation defined in Eq. (2), allowing
+very large models. In practice, 𝑟 is typically selected between four and deployment without additional adapter components. This merging step
+16, and 𝛼 between eight and 32, balancing adaptation flexibility and ensures that the inference speed and memory footprint remain equiva-
+training stability. lent to the original model, preserving real-time applicability.
+LoRA Optimization Procedure:. The LoRA-based fine-tuning process can Integration in Clinical Summarization:. In this study, LoRA was applied
+be described as a sequence of efficient optimization steps. Initially, all to fine-tune the LLaMA-3.1 (8B) model using more than 40,000 patient
+pre-trained model parameters 𝑊 are frozen to preserve general lin- records from the MIMIC-III critical care database to generate clinically
+guistic and semantic knowledge obtained from large-scale pre-training. coherent discharge summaries. Adapters were selectively integrated into
+LoRA then introduces trainable low-rank matrices 𝐴 and 𝐵 into targeted the attention sub-layers, resulting in fewer than 1% of the model’s pa-
+layers. Most commonly, the query (𝑊 ) and value (𝑊 ) projection ma- rameters being updated during fine-tuning.
+𝑞 𝑣
+trices in the multi-head attention mechanism. This selective adaptation This efficient adaptation allowed stable convergence within a few
+ensures that only the components most responsible for contextual rea- epochs on limited hardware resources while preserving the fluency of
+soning are fine-tuned for domain specialization. the model and contextual accuracy. The resulting model demonstrated
+During each forward pass, the adapted weight 𝑊′ is applied to the better factual grounding, reduced hallucination rates, and improved
+input 𝑥. Substituting the LoRA parameterization from Equation (2) alignment with the structured content of Electronic Health Records
+6
+
+===== PAGE 7 =====
+M. Zeba et al. Expert Systems With Applications 329 (2026) 132966
+(EHRs). These findings confirm that LoRA provides a scalable and com- and the ground truths from the corresponding EHRs. These checks are
+putationally feasible pathway to fine-tune large medical language mod- constructed in such a way that it is able to detect any discrepancies
+els in resource-constrained research environments. or factual incorrectness in the summaries, such as numerical correct-
+ness, temporal alignment, and other rationales compared to the source
+3.1.2. Optimization setup data. The module functions by following a series of deterministic stages,
+The fine-tuning objective is to minimize the negative log-likelihood which begin with extracting appropriate propositions, and then by log-
+(NLL) of generating target tokens given the input sequence, as shown in ical rule-based evaluation. Finally, a verdict is generated after all the
+Eq. (4): checks have been applied to each of the propositions. Each stage is in-
+dependent of any large language reasoning model, which makes the pro-
+𝑁
+(𝜃)=− ∑ log𝑃 (𝑦 ∣𝑥,…,𝑥 ), (4) cess transparent.
+𝜃 𝑖 𝑖 1
+𝑖=1
+where 𝜃 represents the adjusted parameters, 𝑥 the input tokens and 𝑦
+the corresponding target tokens. We used the A 𝑖 damW optimizer with a 𝑖 3.2.1. Fact and claim extraction
+cosine scheduler for the learning rate. Gradient accumulation was ap-
+plied to simulate larger batch sizes.
+Each proposition is formally characterized as a tuple as in Eq. (5).
+In this representation, e denotes a clinical entity such as a medication
+LoRA Pseudocode:. For clarity and reproducibility, Algorithm 1 presents
+or laboratory test, a denotes its attribute (for example, a diagnosis, pre-
+a concise pseudocode description of the LoRA fine-tuning workflow,
+scription, or measurement), v captures the corresponding value, and t
+adapted from Hu et al. (2022). The pseudocode follows the mathemat-
+marks the time reference. This structure helps to ensure that each fac-
+ical formulation introduced in Eq. (2) and the optimization procedure
+tual statement extracted from both the summary and the EHR is com-
+described earlier.
+plete and clearly defined. Without these components, propositions can
+become incomplete, underspecified, or misleading in a clinical context.
+Algorithm 1 LoRA fine-tuning procedure. For example, just noting the entity “metoprolol" without the attribute
+“dosage" or the value “50mg daily" does not represent the full clinical
+Require: Pre-trained model  with parameters {𝑊}, dataset , target
+meaning. Similarly, omitting the temporal marker (“on discharge", “on
+layers  (e.g., 𝑊 ,𝑊 ), rank 𝑟, scaling factor 𝛼, optimizer hyperpa-
+𝑞 𝑣 day 2") can cause problems for time-sensitive conditions or treatments.
+rameters (lr, epochs, batch_size)
+Ensure: Fine-tuned low-rank adapters {𝐴,𝐵} and merged weights 𝑊′ 𝑝=(𝑒,𝑎,𝑣,𝑡), (5)
+1: Initialization:
+2: for all modules 𝑊 ∈ do In practice, we extract (𝑒,𝑎,𝑣,𝑡) from both the generated summary
+3: Freeze base weight 𝑊 ⊳ preserve pretrained parameters 𝑆 and the corresponding EHR document 𝐸 using a deterministic rule-
+4: end for based pipeline. First, each document is segmented into sentences. A clin-
+5: for all 𝑊 ∈ do ical named-entity recognizer then identifies spans corresponding to di-
+6: Initialize 𝐴∈ℝ𝑑×𝑟, 𝐵∈ℝ𝑘×𝑟 (e.g., (0,𝜎2)) agnoses, procedures, medications, and laboratory tests. These spans are
+7: end for normalized to standard biomedical concepts (for example, SNOMED-CT,
+8: Initialize optimizer (AdamW) over adapter parameters {𝐴,𝐵} RxNorm, LOINC) using BioPortal (Noy et al., 2009), which provides the
+9: Training Phase: entity field 𝑒 and ensures consistent concept normalization across doc-
+10: for 𝑒=1 to epochs do uments.
+11: for each mini-batch 𝐵 𝑥 ⊂ do For each sentence, we infer an attribute 𝑎 by applying dependency-
+12: 𝐿←0 based patterns and lexical cues such as “diagnosed with", “treated with",
+13: for each sample 𝑥∈𝐵 𝑥 do “started on", “underwent", or “lab value". The value 𝑣 is extracted from
+14: for all target layer 𝑊 ∈ do the local context of each entity-attribute pair, combining numeric ex-
+15: 𝑧←𝐵⊤𝑥 pressions (for example, “50mg", “38.5 °C"), qualitative labels (“posi-
+16: Δ𝑦← 𝛼𝐴𝑧 tive", “elevated"), and frequency or duration phrases (“twice daily", “for
+𝑟
+17: 𝑦←𝑊𝑥+Δ𝑦 three days"). Temporal markers 𝑡 are derived from explicit time expres-
+18: end for sions (“on day 2", “before discharge", calendar dates) and from docu-
+19: Accumulate loss 𝓁(𝑥) into 𝐿 ment structure (admission and discharge times), which are normalized
+20: end for to a patient-specific timeline.
+21: 𝐿←𝐿∕|𝐵 𝑥| If a sentence mentions multiple distinct (entity, attribute, value,
+22: Backpropagate gradients (only for {𝐴,𝐵}) time) combinations, it is split into several atomic propositions so that
+23: Update {𝐴,𝐵} via AdamW optimizer each proposition 𝑝 corresponds to exactly one factual claim. Formally,
+24: end for the summary 𝑆 and EHR 𝐸 are decomposed into sets of atomic propo-
+25: end for sitions, as shown in Eq. (6):
+26: Merging Phase (optional):
+27: for all 𝑊 ∈ do 𝑃 𝑆 = { 𝑝𝑆 1 ,…,𝑝𝑆 𝑚 } , 𝑃 𝐸 = { 𝑝𝐸 1 ,…,𝑝𝐸 𝑛 } , (6)
+28: 𝑊′←𝑊 +𝛼𝐴𝐵⊤ ⊳ merge adapters into base weights
+𝑟 For reliability, we did not use the extracted propositions directly; in-
+29: end for
+30: return merged weights {𝑊′} (or retain {𝐴,𝐵} for modular
+stead, we involved clinicians to evaluate the generated proposition sets.
+adapters)
+The clinicians verified whether the extracted (e, a,v,t) tuples correctly
+captured the clinical context of the original text, especially in more sen-
+sitive cases. This additional human-in-the-loop validation step helped
+us reduce the noise and ensure the accuracy of clinical contexts. Further
+3.2. Fact checking module evaluation details have been discussed in Section 4.7 as well as Table 5.
+This decomposition makes the mapping from text to propositions ex-
+The fact-checking module consists of various methods to ensure con- plicit and reproducible, and the pipeline remains fully non-LLM-based,
+sistency checks. All the steps of verification operate on the structured which also means any clinical NER and temporal tagger can be substi-
+propositions that were extracted both from the LLM-generated summary tuted in this step without changing the downstream verification logic.
+7
+
+===== PAGE 8 =====
+M. Zeba et al. Expert Systems With Applications 329 (2026) 132966
+3.2.2. Fact comparison Consequently, the proposition is labeled as Not Supported. Thus, low-
+Each summary proposition is compared with candidate propositions similarity alignments are not treated as valid matches, but they are sys-
+from the EHR, where the primary similarity is computed using co- tematically rejected during the deterministic verification stage.
+sine similarity. Each proposition 𝑝𝑆 searches for its designated factual
+𝑖
+counterpart in the EHR set 𝑃 𝐸 by computing the cosine similarity be- 3.2.3. Contradictions and consistency check
+tween the embedding representations of 𝑝𝑆 and every 𝑝𝐸. The text of After each summary proposition 𝑝𝑆 has been aligned with its most
+𝑖 𝑗 𝑖
+each proposition is first converted into dense vector embeddings us- similar EHR proposition 𝑝𝐸∗, the pair is passed to a logical verifica-
+𝑗
+ing a fixed domain-specific biomedical encoder. In our experiments, tion module. This module performs several complementary checks that
+we use BioClinicalBERT and Sentence-BERT because both are designed jointly assess whether the two propositions can be true at the same time.
+for sentence-level semantic similarity. BioClinicalBERT is pre-trained on We consider negation, implication, temporal ordering, mutual ex-
+MIMIC-III clinical notes and related biomedical corpora, which closely clusivity, and numerical consistency on matched pairs, plus a pres-
+match the language and style of our EHR data, while Sentence-BERT ence check on unmatched EHR propositions. All summary claims pass
+fine-tunes transformer encoders with a similarity-oriented objective so through the same sequence of checks against their EHR ground truths.
+that cosine distance correlates well with semantic relatedness. Com- All consistency checks are applied to each proposition without skipping
+pared to general-purpose encoders, these models better capture clinical any of them. Below, we briefly describe each check and give an illustra-
+synonymy and paraphrases (for example, “myocardial infarction” vs. tive example.
+“heart attack”) and provide stable similarity scores without additional
+task-specific fine-tuning. Negation Check:. The negation check identifies direct contradictions be-
+Although this step relies on pretrained encoders, no generative LLMs tween summary and EHR propositions. It flags cases where one claim
+or probabilistic inference were used. Once the embeddings are com- asserts the presence of an event while the other asserts its absence,
+puted, the selection of the best-matching EHR proposition for each for the same entity and attribute. We infer the negation state of each
+summary proposition is purely deterministic. No further use of gener- proposition using lexical cues such as “no", “not", “denies", “with-
+ative models is made in the verification module, which keeps the fact- out", or “ruled out", and then require the negation polarity to match
+checking process transparent and reproducible. when e and a are the same. For any pair (𝑝𝑆, 𝑝𝐸∗), a negation fail-
+The cosine similarity between the summary and the embeddings of ure is triggered when the attributes agree but t 𝑖 he n 𝑗 egation states differ
+the EHR proposition is formally computed using its respective vector (as formalized in Eq. (9)):
+representations, as shown in Eq. (7):
+𝑎𝑆 =𝑎𝐸 andneg(𝑝𝑆)≠neg(𝑝𝐸), (9)
+𝐩𝑆⋅𝐩𝐸 𝑖 𝑗 𝑖 𝑗
+sim(𝑝𝑆,𝑝𝐸)= 𝑖 𝑗 , (7) Where neg(⋅) denotes the negation state of the proposition.
+𝑖 𝑗 ‖𝐩𝑆 𝑖‖‖𝐩𝐸
+𝑗‖ For example, if the summary states “antibiotics were not prescribed"
+where 𝐩𝑆 and 𝐩𝐸 denote the vector embeddings of the summary and while the EHR reports “treated with IV antibiotics for three days", the
+EHR pro 𝑖 position 𝑗 s, respectively, ⋅ represents the dot product, and ‖⋅‖ pair is labeled NEGATION-FAIL Fig. 3, (example 5). Similarly, “no ev-
+denotes the Euclidean norm. The resulting similarity score has a range idence of pneumonia" in the summary and “treated for pneumonia" in
+between [0,1], and values closer to 1 indicate a higher semantic align- the EHR also constitute a negation conflict.
+ment.
+To compare 𝑝𝑆 with 𝑝𝐸, their vectorized representations are com- Implication Check:. The implication check verifies clinically dependent
+puted, and the E 1 HR prop 3 osition with the highest cosine similarity is relationships defined by simple ontology-based rules. Certain diagnoses,
+selected. This process aligns 𝑝𝑆 with the most semantically related fac- procedures, or states imply that another event must have occurred (for
+tual statement in the EHR. The 1 high similarity score effectively captures example, “pneumonia ⇒ antibiotics", “mechanical ventilation ⇒ intuba-
+these medical synonyms. Once each pair of propositions (𝑝𝑆,𝑝𝐸∗) is iden- tion"). If the antecedent appears but its implied consequence is missing,
+𝑖 𝑗
+tified by obtaining the maximum similarity, the pairs matched are then we flag a logical inconsistency. Formally, if an attribute 𝑎𝑆 implies an-
+𝑖
+sent to the logical verification module for the next steps. Formally, for other attribute 𝑎𝐸 but no corresponding proposition for 𝑎𝐸 is present,
+𝑗 𝑗
+each summary proposition, the maximum similarity score is computed an IMPLICATION-FAIL is raised (as seen in Eq. (10)):
+on all EHR propositions as shown in Eq. (8): ( )
+𝑎𝑆 ⇒𝑎𝐸 ∧¬(𝑎𝑆)⇒IMPLICATION-FAIL. (10)
+𝑖 𝑗 𝑗
+score(𝑝𝑆)=max sim(𝑝𝑆,𝑝𝐸). (8)
+𝑖 𝑗 𝑖 𝑗 For instance, if a summary mentions “community-acquired pneumonia"
+This scoring mechanism ensures that each 𝑝𝑆 is paired with the factual but omits any antibiotic treatment while the EHR records “IV ceftriax-
+counterpart that is the most semantically con 𝑖 sistent 𝑝𝐸∗ of the EHR set. one for three days", the implication rule “pneumonia ⇒ antibiotics" is
+However, cosine similarity serves purely as a candid 𝑗 ate selection step violated, as seen in Fig. 3, example 6. This check captures omissions that
+to identify the most semantically aligned EHR proposition. It does not are clinically implausible rather than directly contradictory.
+contribute to determining factual correctness. The verification decision
+is made independently through deterministic rule-based checks with- Temporal Consistency Check:. Temporal consistency ensures that the or-
+out any reliance on similarity thresholds or percentage-based deviation der and duration of medical events are chronologically aligned between
+measures. No similarity threshold is applied in this step. In practice, the EHR and the summary. Using the normalized time markers 𝑡𝑆 and 𝑡𝑆
+𝑖 𝑗
+LLM-generated summary propositions and EHR-derived propositions are attached to each proposition, the system verifies that relative ordering
+typically well-aligned, and very low cosine similarity scores are rarely is preserved: if the summary states that event i happened before event
+found during the process. However, even when the highest similarity j, the same ordering must hold in the EHR (as expressed in Eq. (11)):
+score is relatively low (e.g., 0.2-0.3), the argmax criterion ensures that
+𝑡𝑆 <𝑡𝑆 ⇔ 𝑡𝐸 <𝑡𝐸. (11)
+the most similar EHR proposition is selected for alignment. This selec- 𝑖 𝑗 𝑖 𝑗
+tion does not imply factual acceptance. For example, a summary propo- For example, if the summary says “fever resolved before discharge", but
+sition such as “patient treated with antibiotics" may be aligned with the EHR shows “fever persisted until discharge", a TEMPORAL-FAIL is
+an EHR proposition such as “patient underwent imaging study" if no raised (Fig. 3, example 4). Likewise, a summary that claims “extubated
+closer match exists, resulting in a low similarity score (e.g., 0.3). Such before transfer to the ward" contradicts an EHR in which extubation oc-
+a pair represents weak semantic correspondence and fails subsequent curred after the transfer. This check prevents subtle misrepresentations
+logical verification checks (e.g., presence or implication consistency). of clinical timelines.
+8
+
+===== PAGE 9 =====
+M. Zeba et al. Expert Systems With Applications 329 (2026) 132966
+Fig. 3. Illustrative examples of proposition-level factual verification outcomes are shown here. Each row shows a proposition based on a summary, its EHR reference
+statement, and the factual verdict that was given after running through the fact-checking module. The figure shows different kinds of consistency checks that
+the verification engine does. A few of the checks are shown here, such as numerical, presence, temporal, negation, implication, and mutual exclusivity checks.
+Propositions failing one or more checks are marked as Not Supported, and those fully aligned and validated against the EHR are labeled as Supported. These
+highlight the deterministic operation of the multi-layered fact-checking pipeline.
+Mutual Exclusivity Check:. Some clinical states cannot logically co-occur Presence Check (Omission Detection):. Finally, to detect clinically im-
+at the same time. The mutual exclusivity check flags incompatible portant omissions, we perform a presence check over all EHR propo-
+propositions that are assigned identical or overlapping time markers. If sitions that do not have a high-similarity counterpart in the summary.
+two attributes 𝑎𝑆 and 𝑎𝑆 are known to be mutually exclusive but share If an EHR proposition ((𝑒𝑆,𝑎𝑆)) exists for a key diagnosis, treatment, or
+𝑖 𝑗 𝑖 𝑖
+the same time 𝑡𝑆 (Eq. (12)), an EXCLUSIVITY-FAIL is raised. event but no corresponding pair (𝑒𝑆,𝑎𝑆) can be found in the summary,
+𝑖 𝑖
+a PRESENCE-FAIL is raised (Eq. 14):
+(𝑎𝑆 ⟂𝑎𝑆)∧(𝑡𝑆 =𝑡𝑆)⇒EXCLUSIVITY-FAIL, (12)
+𝑖 𝑗 𝑖 𝑗
+For example, “intubated" and “spontaneously breathing on room air" (𝑒𝐸,𝑎𝐸)∈𝑃 and(𝑒𝑆,𝑎𝑆)∉𝑃 ⇒PRESENCE-FAIL. (14)
+𝑗 𝑗 𝐸 𝑖 𝑖 𝑆
+recorded at the same time violate exclusivity, as do “NPO" (nothing by
+For example, if the EHR contains “IV antibiotics administered for three
+mouth) and “tolerating regular oral diet" for the same time interval.
+days" but the summary does not mention antibiotic therapy at all, the
+This check encodes simple but robust clinical constraints that are not
+omission is flagged as a presence failure (Fig. 3, example (2)). This
+captured by semantic similarity alone.
+check guards against errors of omission and ensures that essential clin-
+Numerical Consistency Check:. Semantic similarity is not sufficient for ical events are not silently dropped from the generated summary.
+quantitative statements, which must also match their numeric values Propositions that fail one or more of these checks are labeled Not
+and units. The numerical consistency check compares the value 𝑣𝑆 in the Supported, whereas those that pass all applicable checks are labeled
+summary with 𝑣𝐸 in the EHR for the same entity and attribute (Eq 𝑖 . (13)). Supported. The combined use of pairwise logical checks and the pres-
+A mismatch in v 𝑗 alue or unit triggers a NUMERICAL-FAIL. ence check enables the fact-checking module to capture both explicit
+( ) ( ) contradictions and clinically important omissions at the proposition
+𝑣𝑆 𝑖 ≠𝑣𝐸 𝑗 for 𝑒𝑆 𝑖 =𝑒𝐸 𝑗 ∧𝑎𝑆 𝑖 =𝑎𝐸 𝑗 . (13) level.
+For example, if the summary states “creatinine 1.2mg/dL" while the
+EHR reports “creatinine 2.1mg/dL" for the same time point, or if
+3.2.4. Verdict generation
+the summary reports “blood pressure 120/80" when the EHR shows
+Each summary proposition receives a final verdict using the inte-
+“180/100", the propositions are numerically inconsistent (Fig. 3, ex-
+grated outcomes of semantic, numerical, and logical validation. The ver-
+ample 1). This check ensures that detailed quantitative information is
+dict is assigned as shown in Eq. (15)
+faithfully copied rather than loosely paraphrased.
+Propositions that fail to pass one or more checks are marked as Not { Supported, if aligned and validated,
+Supported and can be further passed to expert moderation. This layered 𝑉(𝑝𝑆 𝑖 )= Not Supported, otherwise. (15)
+verification process systematically finds, labels, and records factual and
+logical inconsistencies to ensure that the generated clinical summaries Fig. 3 provides illustrations of this decision process, showing proposi-
+remain reliable and accurate for decision support. tions that were verified as supported or flagged as not supported under
+9
+
+===== PAGE 10 =====
+M. Zeba et al. Expert Systems With Applications 329 (2026) 132966
+various consistency checks, such as temporal, numerical, and implica- feasible. This curated subset ensures that a wide range of disease cate-
+tion violations. These examples demonstrate the operation of the fact- gories are covered, which helps with representative and generalizable
+checking module. factuality assessment without adding noise to the annotations.
+All of these combine to form a fact-checking layer, which works as
+per the examples demonstrated. In this way, each proposition of the 4.2. Preprocessing
+LLM-generated output can be verified effortlessly and can improve de-
+pendability in critical decision-making periods. We carried out preprocessing to ensure that the data were suitable
+enough and ready for the determined fine-tuning task. The data set was
+filtered to keep only the discharged notes that contained detailed nar-
+3.3. Verification system integration
+ratives of patient records. Initially, we retrieved discharge summaries
+The verification pipeline functions as a post-evaluation layer that
+from the MIMIC-III dataset and paired them with their corresponding
+works independently of the language model. However, such layers can
+clinical notes. Records that were too brief or excessively lengthy were
+be implemented in other benchmark generative models. This layer en-
+eliminated in the preprocessing of the dataset to keep everything con-
+sures that generated summaries are validated against their EHR data.
+sistent with the model’s input requirements.
+Each proposition is analyzed against its ground truth through the logi-
+In addition, a slight moralization was performed. This involved mak-
+cal checks, and then a transparent verdict (Supported or Not Supported) is
+ing the text all lowercase, eliminating any non-essential symbols, and
+assigned. The demonstrated results in Fig. 3 highlight the range of fac-
+standardizing common clinical abbreviations as necessary. We ensured
+tual and logical inconsistencies identified by the system in real-world
+that all the important clinical terms, numerical values, and units re-
+clinical narratives.
+mained unchanged since they are essential for accurate fact-checking
+down the line. We made sure to eliminate any duplicate records and
+filtered out incomplete entries that lacked important clinical informa-
+4. Experiments tion, like diagnosis or treatment specifics. After all that careful filtering,
+we were left with 26,104 high-quality discharge summaries. Then, the
+This section describes the experimental setup of our approach to the
+dataset was partitioned into three subsets: training (20,883 samples),
+LLM-free clinical fact verification method and the summarization model.
+validation (2,610 samples), and test (2,611 samples). The division was
+We outline the dataset pre-processing and model fine-tuning, as well as
+done based on an 80:10:10 ratio, with a random seed value of 42.
+an evaluation methodology to measure factual, numerical, and logical
+coherence across generated summaries and their paired EHR records.
+4.3. Training setup
+The following subsections detail the dataset utilized, the pre-processing
+pipeline, the model training settings, the evaluation strategy, and how
+During fine-tuning, AdamW was used as the optimizer with a learn-
+the verification system is applied in conjunction with automated and
+ing rate of 1×10−4, a cosine decay schedule, and weight-decay of 0.01.
+human validation.
+The batch size used in this study was 8, with a sequence length of
+2048 tokens. Mixed precision (bfloat16) and gradient checkpoint were
+4.1. Dataset used for better memory efficiency. The use of token-level masked cross-
+entropy loss encourages stable convergence in sequences of different
+Our experiments were conducted on the MIMIC-III database, a pub- lengths.
+licly available de-identified electronic health records (EHRs) dataset Table 3 presents a complete list of hyperparameters and optimiza-
+comprising more than 40,000 patients and widely used as a benchmark tion details and reveals that the top configuration focuses on parameter
+for clinical prediction tasks (Johnson et al., 2016b). From this dataset, efficiency through partial fine-tuning, thus it only has about 84 million
+26,104 discharge summaries were sampled to fine-tune, validate, and trainable parameters (1.03% of the total of 8.1 billion). This setup en-
+test the summarization model. These summaries contain detailed clini- sures reproducibility and easy large-scale model fine-tuning on a single
+cal narratives, making them well-suited for summarization tasks. A100 GPU with performance consistency.
+The dataset includes both structured and unstructured clinical data
+collected from intensive care units, such as discharge summaries, physi- 4.4. Training pipeline
+cian and nursing notes, laboratory measurements, medication records,
+procedure information, and time-stamped chart events. It provides de- Fig. 4 shows the complete workflow, including preprocessing, tok-
+tailed patient-level information, including diagnoses, treatments, vital enization, and alignment of the raw text into instruction-response pairs.
+signs, and longitudinal clinical observations recorded throughout hos- Inputs were segmented for retrieval-augmented learning, and LoRA
+pital stays, covering a wide variety of clinical conditions encountered in modules were inserted for adaptation. The system optimized the neg-
+critical care, including acute conditions and chronic comorbidities. Clin- ative log-likelihood loss with validation monitoring and was tested on
+ical conditions in MIMIC-III are encoded using the International Classifi- held-out datasets. This pipeline integrates data preparation, represen-
+cation of Diseases, Ninth Revision (ICD-9), which is a standardized cod- tation learning, adaptation, optimization, and evaluation into a single
+ing system that groups diagnoses into broader categories such as respi- unified process.
+ratory, cardiovascular, infectious, metabolic, and neurological disorders LoRA adds only (𝑟(𝑑+𝑘)) trainable parameters, whereas full fine-
+and many others. These groups reflect the diversity of clinical conditions tuning adds (𝑑𝑘). In our setup, 𝑟=8 reduced the trainable parameters
+in the dataset and should not be interpreted as the classification labels by more than 99%, enabling efficient training on a single A100 GPU.
+used in our fact-checking task. A summary of the dataset characteris-
+tics, including its scale, structure, and key components, is provided in 4.5. Evaluation method
+Table 2.
+For fact-checking evaluation, 104 patient discharge records were se- We evaluated the correctness of each proposition of our fact-
+lected, from which a total of 3786 propositions were extracted and vali- checking module using precision, recall, F1-score, and confusion matrix
+dated. Although MIMIC-III contains over 40,000 encounters, this subset analysis. These metrics allow us to understand how well the generated
+was used due to the requirement of detailed, proposition-level annota- summaries align with their respective EHR data. The MIMIC-III dataset
+tion by clinicians, which is highly time-intensive. The selected records provides both discharge summaries and structured EHRs, which allows
+were stratified to cover diverse diagnoses, care units, and document us to match each summary with its actual record, which also ensures a
+lengths, ensuring that the evaluation remains both representative and solid factual assessment.
+10
+
+===== PAGE 11 =====
+M. Zeba et al. Expert Systems With Applications 329 (2026) 132966
+Table 2
+Summary of MIMIC-III clinical database (Information collected from PhysioNet).
+Category Attribute Details
+General Info
+General Info Full Name Medical Information Mart for Intensive Care III
+Developed By MIT Laboratory for Computational Physiology
+Data Source Hospital Beth Israel Deaconess Medical Center
+Location Boston, USA
+Data Period 2001–2012
+Data Type De-identified health-related data associated with ICU patients
+Patient Info
+Patient Info Age Group Adult and neonatal patients
+Demographics Age, gender, ethnicity
+Clinical Data
+Clinical Data Vital Signs Yes
+Lab Tests Yes
+Medications Yes
+Procedures Yes
+Clinical Notes Yes
+Time-Series Data Yes
+Imaging Not included (radiology reports available as text)
+Diseases & Classes
+Diseases & Classes Coding System ICD-9
+Hospital / ICU
+Hospital / ICU Hospital Type Single tertiary academic medical center
+ICU Types Multiple ICUs (e.g., medical, surgical, cardiac, neonatal)
+Number of Hospitals 1
+Database Structure
+Database Structure Core Tables PATIENTS, ADMISSIONS, ICUSTAYS
+Event Tables CHARTEVENTS, LABEVENTS
+Medication Table PRESCRIPTIONS
+Notes Table NOTEEVENTS
+Procedures Table PROCEDURES_ICD
+Fig. 4. End-to-end fine-tuning pipeline illustrating preprocessing, tokenization, LoRA-based adaptation, and evaluation integration.
+11
+
+===== PAGE 12 =====
+M. Zeba et al. Expert Systems With Applications 329 (2026) 132966
+Table 3 dataset. The LLM-free approach applies specifically to the verification
+Training configurations. component, which operates independently of any LLM; LLMs are used
+Component Configuration
+solely for summary generation. Thus, the proposed framework is LLM-
+based for generation but strictly LLM-independent for verification, and
+Optimizer A
+de
+d
+c
+a
+a
+m
+y
+W
+=
+, L
+0
+e
+.0
+a
+1
+rning Rate = 1×10−4, cosine schedule, weight
+the claim of “LLM-free" refers only to the fact-checking stage. The ex-
+Batching Effective batch size = 8 (1 per device × 8 grad accumulation) periments evaluate the summarization quality of the LoRA-fine-tuned
+Epochs / Steps 1200 steps (≈ 2 epochs) LLaMA-3.1-8B generator and the factual accuracy of the independent
+Precision bfloat16 mixed precision with gradient checkpointing verification module across 104 discharge summaries, comprising 3786
+Loss Function Token-level cross-entropy (masked prompts)
+propositions. These components are evaluated separately to reflect the
+Trainable Params ∼84M / 8.1B total (1.03%)
+modular design of the framework. In particular, the summarization eval-
+uation provides context for the input quality, whereas the fact-checking
+4.6. Integration of the verification system
+evaluation directly measures the effectiveness of the LLM-free verifica-
+tion module. Quantitative metrics, such as ROUGE, BERTScore, preci-
+All summaries generated from the LLMs went through the verifica- sion, recall, and F1-score, show that the framework produces logical
+tion pipeline’s steps; each extracted proposition was logically compared narratives with minimal hallucinations. The verification module inde-
+using the proposed fact-checking module with its corresponding EHR pendently identifies and evaluates such inconsistencies. Notably, fac-
+proposition and labeled as either "Supported" or "Not Supported." Then tual consistency is assessed exclusively by this module and does not
+a clinician reviewed and checked these findings to ensure that there rely on any LLM-based judgment or scoring mechanism. The confusion
+were no inaccuracies in the results. Since summary, EHR, and logical matrix also shows that it can classify supported and unsupported claims
+consistency are the main constants throughout the pipeline, this inte- well. These results show that the framework compares favorably to LLM-
+grated approach keeps the process straightforward and reliable. based evaluators, which was confirmed by other general benchmarks
+and reviews by clinicians.
+4.7. Clinical expert evaluation
+5.0.1. Training loss convergence
+The clinicians evaluated summaries generated from MIMIC-III EHRs Fig. 5 shows the training loss curve over fine-tuning steps. The loss
+through a pairwise comparison of the output summaries against their climbs up from approximately 1.60 at step 200 to a peak of 2.10 at step
+respective source records. Overall, there was maximum agreement be- 800, then drops sharply to 1.49 at step 1000, and partially rebounds to
+tween the summaries and their respective source records, with some 1.82 by step 1200. This indicates that the model is making significant
+room left for improvement, particularly in capturing rare disease condi- weight updates during training instead of hitting a plateau early on.
+tions and temporal dependency for extended periods of time. All evalu- Such non-monotonic behavior is well-documented in fine-tuning with
+ations are done on anonymized data in compliance with the MIMIC-III cosine learning-rate schedule, gradient accumulation, bf16 mixed pre-
+usage policies. cision, and gradient checkpointing (Johnson et al., 2023). The long clin-
+Human evaluation was carried out for clinical reliability assessment ical sequence we are working with is also likely to play a role in this vari-
+on 104 generated summaries with two clinicians experienced in review- ability (Shirish Keskar et al., 2016). On the other hand, we used Unsloth
+ing electronic health records (EHR). A selection of diverse cases with for a parameter-efficient fine-tuning (LoRA) that can be responsible for
+varying degrees of complexity regarding different medical conditions variability in the reported loss at each step, especially when training on
+was used for the purpose of this evaluation. Evaluation involved compar- diverse clinical inputs (Hu et al., 2022).
+ing generated summaries against their respective source records based Fig. 5 shows the training loss curve over fine-tuning steps. The loss
+on the following clinically relevant criteria, which are factual accuracy climbs up from approximately 1.60 at step 200 to a peak of 2.10 at step
+and completeness. As defined in Table 4, the first checks if the sum- 800, then drops sharply to 1.49 at step 1000, and partially rebounds to
+mary factually matches the original record, and the second one checks 1.82 by step 1200. This indicates that the model is making significant
+if any important details are missing. The two clinicians independently weight updates during training instead of hitting a plateau early on.
+reviewed all samples. A five-point Likert scale (Batterton & Hale, 2017) Such non-monotonic behavior is well-documented in fine-tuning with
+was used for all dimensions, supported by detailed annotation guidelines cosine learning-rate schedule, gradient accumulation, bf16 mixed pre-
+to ensure consistency across evaluators. Both clinicians evaluated all cision, and gradient checkpointing (Johnson et al., 2023). The long clin-
+summaries independently. From analysis of agreement between the clin- ical sequence we are working with is also likely to play a role in this vari-
+icians, the evaluation process was found to be highly reliable since dis- ability (Shirish Keskar et al., 2016). On the other hand, we used Unsloth
+agreements were minimal, and any disagreements were minimal and re- for a parameter-efficient fine-tuning (LoRA) that can be responsible for
+solved through discussion to obtain a consensus judgment used for final variability in the reported loss at each step, especially when training
+analysis. In addition, the same evaluation rubric was applied to assess on diverse clinical inputs (Hu et al., 2022). It is also worth mentioning
+the correctness and completeness of extracted propositions 𝑝=(𝑒,𝑎,𝑣,𝑡) that Fig. 5 shows loss values at specific intervals, which can make lo-
+with respect to the source EHRs on a manually annotated subset. cal variations appear sharper than they are. Despite this trajectory, the
+As shown in Table 5, out of the total number of summaries eval- final checkpoint loss remains within a competitive range with effective
+uated, 97 out of 104 summaries (93.27%) were found to be clinically fine-tuning.
+accurate with the corresponding patient records. The few exceptions
+where disagreement occurred mainly revolved around complex clinical 5.1. LLM summarization performance
+cases involving rare illnesses and temporal dependences. All the sum-
+maries were evaluated anonymously in accordance with MIMIC-III re- The fine-tuned LLaMA-3.1-8B model achieved strong performance
+quirements. by demonstrating its ability to generate clinically coherent summaries
+while minimizing hallucinations. Table 7 reports the evaluation metrics
+5. Results for the fine-tuned LLaMA-3.1-8B model. As shown in Fig. 6, our fine-
+tuned model achieved strong performance with ROUGE-1, ROUGE-2,
+In this section, we present the results of our LLM-free fact-checking and ROUGE-L scores of 0.5797, 0.5580, and 0.5618, respectively, re-
+module, which has been applied to summaries generated by an LLM- flecting high lexical and structural alignment with the reference clin-
+based system for clinical summarization, evaluated on the MIMIC-III ical summaries. A BLEU score of 0.3604 further indicates accurate n-
+12
+
+===== PAGE 13 =====
+M. Zeba et al. Expert Systems With Applications 329 (2026) 132966
+Table 4
+Evaluation rubric used for experts’ assessment of generated summaries and propositions.
+Dimension Definition Scale
+Factual Accuracy Measures whether clinical statements (or extracted propositions 𝑝=(𝑒,𝑎,𝑣,𝑡)) in the 1 (Incorrect) – 5 (Fully sup-
+summary are fully supported by the source EHR without introducing incorrect or un- ported)
+supported information.
+Completeness Assesses the extent to which the summary preserves clinically relevant information 1 (Highly incomplete) – 5
+from the original record, including key diagnoses, treatments, findings, and their cor- (Fully complete)
+responding propositions.
+Table 5
+Summary of experts’ evaluation results on 104 generated clinical summaries and their propositions.
+Metric Value
+Number of clinicians 2
+Number of evaluated summaries 104 (100%)
+Clinically consistent summaries 97/104 (93.27%)
+Disagreement cases 4/104 (3.85%)
+Ambiguous cases 3/104 (2.88%)
+Proposition Extraction Quality (on annotated subset)
+Proposition correctness 95.8%
+Coverage of gold propositions 92.9%
+Exact match rate (p = (e,a,v,t)) 91.5%
+Common error types Temporal attribute omissions; entity boundary errors; incor-
+rect attribute–value pairing; missed propositions
+Factual Accuracy (Score Distribution)
+Score 5 65/104 (62.50%)
+Score 4 32/104 (30.77%)
+Score 3 5/104 (4.81%)
+Score 2 1/104 (0.96%)
+Score 1 1/104 (0.96%)
+Completeness (Score Distribution)
+Score 5 60/104 (57.69%)
+Score 4 37/104 (35.58%)
+Score 3 5/104 (4.81%)
+Score 2 1/104 (0.96%)
+Score 1 1/104 (0.96%)
+discharge summaries, indicating that our summarization performance is
+competitive with existing methods rather than an outlier. This suggests
+that the main contribution of our framework does not stem from unusu-
+ally high ROUGE or BERTScore values alone, but from the downstream
+fact-checking module that explicitly controls factual consistency at the
+proposition level.
+Overall, these results indicate that the LoRA-adapted LLaMA-3.1
+model produces high-quality summaries whose residual factual errors
+can be systematically addressed by the verification pipeline. Proposi-
+tions that remain incorrect after generation tend to be easily flagged
+by the proposition-level fact-checker. Combined with the logical verifi-
+Fig. 5. Training loss convergence over fine-tuning steps.
+gram overlap, while the high BERTScore (F1 = 0.9120) demonstrates
+strong semantic fidelity between the generated and reference texts. Col-
+lectively, these results indicate that the model produces concise and clin-
+ically relevant text.
+To provide context for these values, we compare them to previously
+reported neural summarization systems on MIMIC-III and related clini-
+cal corpora. Prior LLM-based approaches, such as those by Lin and Kuo
+(2025), Tang et al. (2023), Xu et al. (2024), report ROUGE-L (or ROUGE- Fig. 6. Performance metrics of the fine-tuned LLaMA-3.1-8B model on MIMIC-
+Lsum) and BERTScore values in a similar range when evaluated on long III discharge summaries.
+13
+
+===== PAGE 14 =====
+M. Zeba et al. Expert Systems With Applications 329 (2026) 132966
+cation module, the framework forms a reliable system for trustworthy Table 6
+clinical summarization. Ablation study of consistency checks in the fact-checking module, show-
+ing the drastic impact on performance when each check is removed.
+Configuration Performance Metrics
+5.2. Fact checker performance
+Full Model 6 checks (Negation, Implication, Temporal,
+The quantitative analysis in Table 7 demonstrates that the proposed Mutual Exclusivity, Numerical, Presence)
+fact-checking system achieves strong overall performance in all essential - Negation Precision: 0.8021, Recall: 0.7103, F1-score: 0.7521
+metrics. The system can identify supported propositions with a precision - Implication Precision: 0.8103, Recall: 0.7217, F1-score: 0.7561
+of 0.8904 and an F1-score of 0.8556. On the 3,786-proposition test set, - Temporal Precision: 0.8256, Recall: 0.7404, F1-score: 0.7802
+- Mutual Exclusivity Precision: 0.8038, Recall: 0.7142, F1-score: 0.7520
+this corresponds to 2340 true positives and only 288 false positives,
+- Numerical Precision: 0.7469, Recall: 0.6558, F1-score: 0.6957
+i.e., a false discovery rate of 0.1096. In other words, when the system - Presence Precision: 0.7701, Recall: 0.6819, F1-score: 0.7236
+predicts that a proposition is supported, it is correct almost nine times Any 4 checks Precision: 0.7002, Recall: 0.6124, F1-score: 0.6529
+out of ten, and the absolute number of false positives remains compar- Any 3 checks Precision: 0.6754, Recall: 0.5936, F1-score: 0.6315
+atively low. A recall value of 0.8234 reveals that most of the clinically
+valid facts in the summaries are found and verified with evidence in the Table 7
+EHR. The overall accuracy of 0.7913 on 3786 propositions shows that Automatic evaluation metrics for fact-
+the logical verification pipeline is strong. It also highlights its ability to checking system.
+address a wide range of factual errors, such as numerical, temporal, and Precision Recall F1-Score Accuracy
+logical errors.
+0.8904 0.8234 0.8556 0.7913
+For evaluating the significance of each consistency check, we per-
+formed ablation analysis, as shown in Table 6, where we progressively
+omitted one check at a time from our pipeline for verification purposes. Table 8
+Additional evaluation metrics for fact-checking system.
+These consistencies include negation, implication, temporal, mutual ex-
+clusiveness, numerical, and presence checks, which are carried out on a Specificity (Unsupported) MCC Balanced Accuracy Log Loss FDR
+set of 3786 propositions. The impact of omission is measured by changes
+0.6949 0.4866 0.7591 0.2288 0.1096
+in precision, recall, and F1-score for each omission, proving that all six
+checks are indeed important for the fact-checking module to be effec-
+tive. 79.13% on MIMIC-III (Johnson et al., 2016b). This highlights the mod-
+The outcome of the ablation experiment, clearly demonstrates the ule’s superior performance in supporting clinical statements compared
+importance of all six checks in the effectiveness of the fact-checking to current state-of-the-art models.
+model. The removal of negation and number consistency checks leads Previous systems, including Claude-1 (Anthropic, 2023b), achieved
+to a significant decrease in precision and recall scores, with a drop ex- an accuracy of 66.74%, while its DOSSIER-extended version reached
+ceeding 8% in precision. The implication check and mutual exclusivity 70.53%. Although Claude-2 (Anthropic, 2023a) demonstrated a perfor-
+check also have an impact on the model’s capacity to validate claims, mance of 70.65% and Claude-2 (DOSSIER) achieved 78.62%, our model
+leading to a 6–8% decrease in precision and recall scores. The temporal exhibits a notable gain by exceeding 79% without the need for large lan-
+consistency check and presence check do not have as much influence as guage models for verification. Models such as CodeLlama-13B (Roziere
+the other four checks, but their absence still negatively impacts preci- et al., 2023), MedAlpaca 7B (Han et al., 2025), and ClinicalCamel
+sion and recall. 13B (Toma et al., 2023) exhibited accuracies of 65.76%, 46.74%, and
+These results collectively confirm the efficacy of the multi-layered 32.51%, respectively, indicating deficiencies in factual grounding and
+fact-checking system in maintaining factual integrity in automatically generalization. Domain-specialized architectures, including T5-EHRSQL
+generated clinical summaries. This step is crucial in order to consider (Lee et al., 2022) and Asclepius 13B (Kweon et al., 2024), did not exceed
+LLMs as reliable systems for such critical sectors. Table 8 reports addi- 55%, highlighting the performance gap.
+tional evaluation metrics for the fact-checking system. Specificity (un- The experimental results validate the practical strength and efficacy
+supported) equals 0.6949, which means that 69.49% of actual unsup- of our consistent LLM-free verification pipeline. The proposed module
+ported claims are correctly identified. MCC equals 0.4866; this indicates ranks higher than the state-of-the-art counterpart with respect to fac-
+that there is an overall moderate correlation between predictions and tual consistency, transparency, and reproducibility. In Table 9, we show
+true labels. Balanced accuracy equals 0.7591, hence reflecting solid per- an extensive comparison of our proposed method against state-of-the-
+formance across both classes despite imbalance. Log loss equals 0.2288, art methods. Our proposed Fact-Checking Module achieves the high-
+which suggests well-calibrated probability predictions. est accuracy (79.13%), outperforms these baselines on MIMIC-III, in-
+The findings reveal that our fact-checking approach proves to be cluding Claude-2 (DOSSIER) (78.62%) and CodeLlama-13B (DOSSIER)
+quite efficient in discovering various types of contradictions, including (65.76%). These findings validate the module’s capability for reliable,
+numerical, temporal, and logical issues. The analysis suggests that this interpretable, and reproducible fact verification in clinical NLP.
+multi-layered verification strategy can identify both clear contradictions
+and the more nuanced inconsistencies that traditional methods might
+miss. The extra evaluation metrics in Table 8 further support this obser- 6. Discussion and future work
+vation, demonstrating a balanced performance across different classes.
+Our proposed fact-checking system introduces a two-stage pipeline
+This suggests that merging semantic alignment with deterministic logi-
+for clinical summarization. It combines a domain-specific LLaMA-3.1-
+cal checks is especially powerful for ensuring reliability in critical areas
+8B generator, fine-tuned via Low-Rank Adaptation (LoRA) on MIMIC-
+like healthcare.
+III discharge summaries (Hu et al., 2022; Johnson et al., 2016a), which
+covers broader categories such as respiratory, cardiovascular, infectious,
+5.3. Comparison with existing literature metabolic, and neurological disorders etc , and it is robust to these di-
+verse medical scenarios. The system is capable of creating coherent nar-
+The presented method, called the Fact-Checking Module, outper- ratives, and also works as an independent fact-checking module that
+forms previous methods and reaches the new state-of-the-art F1-score of uses cosine similarity, numerical tests, and discrete logical checks for
+14
+
+===== PAGE 15 =====
+M. Zeba et al. Expert Systems With Applications 329 (2026) 132966
+Table 9 tions would turn the module from a pure detector into an assistive tool
+Comparison of different models and their accuracy on the MIMIC-III that both diagnoses and helps correct factual errors, a need highlighted
+clinical claim verification task. in recent clinical NLP hallucination surveys (Ji et al., 2023; Kim et al.,
+Model Dataset Accuracy (%) 2025).
+Future work will also concentrate on expanding the fact-checking
+Claude-1 (Anthropic, 2023b) MIMIC-III 66.74
+Claude-1 (DOSSIER) (Zhang et al., 2024) MIMIC-III 70.53
+module by integrating causal reasoning into the current temporal con-
+CodeLlama-13B (Roziere et al., 2023) MIMIC-III 64.13 sistency assessments. Concretely, one direction is to model patient tra-
+CodeLlama-13B (DOSSIER) (Zhang et al., 2024) MIMIC-III 65.76 jectories as causal or causal-inspired graphs, where nodes represent di-
+MedAlpaca 7B (Han et al., 2025) MIMIC-III 46.74 agnoses, interventions, and outcomes, and edges encode plausible cause-
+ClinicalCamel 13B (Toma et al., 2023) MIMIC-III 32.51
+Asclepius 13B (Kweon et al., 2024) MIMIC-III 39.26
+and-effect relationships derived from clinical guidelines or learned from
+Llama2 7B 32k (Touvron et al., 2023) MIMIC-III 32.81 longitudinal EHR data (Chen et al., 2025b). The temporal check could
+T5-EHRSQL (Lee et al., 2022) MIMIC-III 54.56 then be extended to verify not only that events occur in the correct order,
+Claude-2 (Anthropic, 2023a) MIMIC-III 70.65 but also that observed patterns are consistent with known causal path-
+Claude-2 (DOSSIER) (Zhang et al., 2024) MIMIC-III 78.62
+ways (for example, “initiation of anticoagulation should follow diagno-
+Our Module MIMIC-III 79.13 sis of atrial fibrillation, not precede it", or “improvement in oxygenation
+should not causally precede the start of mechanical ventilation"). An-
+other strategy is to employ simple structural-causal models or counter-
+granular verification against Electronic Health Records (EHRs). The sys- factual probes over the proposition graph, e.g., asking whether remov-
+tem recorded a ROUGE-1 score of 0.5797 and a BERTScore of 0.9120 for ing a key intervention would plausibly change downstream outcomes
+summary generation. The fact-checking module reached a precision of and flagging summaries that imply clinically implausible or causally
+0.8904, a recall of 0.8234, and an F1-score of 0.8556 over 3786 propo- inverted relationships (Feng, 2025; Goel et al., 2025). These causal
+sitions from 104 summaries. Clinician review (n = 2) judged roughly constraints can be combined with the existing numerical and tempo-
+85% of a random subset of summaries as clinically acceptable, and the ral checks to increase the system’s ability to detect subtle, yet clinically
+logical checks successfully highlighted the majority of remaining incon- important, hallucinations (Huang et al., 2025; Rawte et al., 2023).
+sistencies. The fact-checking module can also serve independently as
+a post-processing layer for any LLM-generated summary in the clini- 7. Conclusion
+cal domain, as it depends solely on deterministic logical checks rather
+than probabilistic language-model behavior (Thorne & Vlachos, 2018; This work introduced a two-stage framework for trustworthy clinical
+Vladika et al., 2023). summarization that couples a LoRA-fine-tuned LLaMA-3.1-8B generator
+Although the proposed system can also be applied to evaluate the with an independent, LLM-free fact-checking module operating at the
+factual accuracy of summaries generated by other LLMs, our fine- proposition level. The LoRA adaptation enables the base LLaMA-3.1-8B
+tuned LLaMA-3.1-8B model demonstrates superior summarization per- model to specialize on long, noisy discharge summaries from MIMIC-III
+formance in this study. However, the current pipeline shows limited while retaining its strong language modeling capabilities, resulting in
+robustness in critical and less-explored medical domains where highly summaries with competitive ROUGE and BERTScore metrics and clin-
+specialized knowledge is required. Examples include rare oncological ically coherent narratives. Crucially, the generator is integrated with
+subtypes (e.g., hematologic malignancies with complex staging), pedi- the verifier in a way that separates concerns: the LLaMA-3.1-8B com-
+atric metabolic and genetic disorders, or transplant medicine and in- ponent is optimized for fluent, clinically appropriate text, whereas the
+tensive care scenarios involving multi-organ failure. In such settings, fact-checking module is optimized for fine-grained consistency with the
+the EHR may contain highly technical terminology, uncommon proce- underlying EHR. This division allows the system to achieve high over-
+dures, and nuanced temporal relationships that are under-represented all performance, that is, precision of 0.8904 and F1-score of 0.8556 on
+in the training data and only partially covered by generic ontologies 3786 propositions, while maintaining transparency and reproducibility
+(Garcia-Fernandez et al., 2025; Joseph et al., 2024). This increases the in the verification step.
+risk that the generator omits key events or that the verifier fails to rec- At the same time, our results highlight several areas where robust-
+ognize domain-specific implications (for instance, subtle drug-drug in- ness must be improved before deployment in safety-critical settings. The
+teractions in oncology or transplant immunosuppression regimens). Ro- current extraction and verification pipeline performs well on common
+bustness in these domains could be improved by integrating richer med- diagnoses and treatments but remains less reliable in highly special-
+ical ontologies (e.g., subspecialty extensions of SNOMED-CT or disease- ized or under-represented domains, such as rare oncologic subtypes,
+specific knowledge graphs), incorporating domain-specific lexicons, and pediatric metabolic disorders, or complex transplant cases. Addressing
+fine-tuning components on curated data from specialized clinics (Chen this will require augmenting the proposition schema and rule base with
+et al., 2025b; Tang et al., 2024). richer subspecialty ontologies, improving the coverage of entity normal-
+At the same time, the investigation and implementation of explicit ization and implication rules, and incorporating causal and temporal
+reasoning mechanisms and automatic correction of unsupported outputs reasoning mechanisms capable of capturing domain-specific treatment
+remain open in the current study. Our verifier currently functions as a bi- pathways. In addition, robustness could be strengthened through sys-
+nary gate: it labels propositions as Supported or Not Supported, but does tematic evaluations on external datasets, cross-institutional validation,
+not propose how to repair them or rewrite the summary. Future work and uncertainty quantification that exposes when the verifier’s judg-
+could extend this by: (i) adding a symbolic reasoning layer that operates ments are unreliable and should be escalated for human review.
+on the graph of extracted propositions (nodes as events, edges as tem- Despite these limitations, the proposed framework has the potential
+poral or logical relations) to propagate constraints and identify minimal to improve concrete clinical workflows. In a discharge-summary work-
+sets of edits (Chen et al., 2025b); (ii) generating candidate “corrected flow, for example, the system could act as a post-hoc safety layer that
+propositions" by substituting values or attributes from the EHR and feed- automatically flags contradictions between the generated summary and
+ing them back into a controlled rewriting step (Ben Abacha et al., 2024); the EHR, such as mismatched laboratory values, omitted comorbidities,
+and (iii) incorporating clinician-in-the-loop workflows where flagged or missing treatments implied by diagnoses before the clinician signs
+propositions are presented with explanations (“negation conflict", “nu- off. In medication reconciliation, it could check that the described ther-
+merical mismatch", “missing implied treatment") and suggested fixes apies and dosages align with the structured medication list and allergy
+that the user can accept or modify (Kang et al., 2023). These direc- record, highlighting inconsistencies that might otherwise be overlooked.
+15
+
+===== PAGE 16 =====
+M. Zeba et al. Expert Systems With Applications 329 (2026) 132966
+For inter-provider communication, the fact-checker could be applied han Tithee: Formal analysis, Methodology, Writing – original draft, Val-
+to referral letters and handover notes to ensure that key events (e.g., idation, Writing – review & editing; Debopom Sutradhar: Formal anal-
+procedures performed, complications, changes in code status) are ac- ysis, Supervision, Validation, Writing – original draft, Writing – review
+curately and consistently represented across documents. By embedding & editing; Mohaimenul Azam Khan Raiaan: Conceptualization, For-
+such proposition-level verification into routine documentation and han- mal analysis, Supervision, Project administration, Validation, Writing –
+dover processes, the framework can support safer, more reliable use of original draft, Writing – review & editing; Saddam Mukta: Validation,
+generative models in clinical practice and provide a principled founda- Formal analysis, Writing – review & editing; Reem E. Mohamed: Vali-
+tion for future extensions that further integrate reasoning and correction dation, Formal analysis, Writing – review & editing; Md Rafiqul Islam:
+capabilities. Validation, Formal analysis, Writing – review & editing; Yakub Sebas-
+tian: Validation, Formal analysis, Writing – review & editing; Mukhtar
+Ethical approval Hussain: Validation, Formal analysis, Writing – review & editing; Sami
+Azam: Conceptualization, Supervision, Project administration, Valida-
+Not applicable tion.
+Data availability Declaration of competing interest
+In this work, we utilized the publicly available MIMIC-III dataset The authors declare that they have no known competing financial
+(Johnson et al., 2016a). interests or personal relationships that could have appeared to influence
+the work reported in this paper.
+Funding
+Acknowledgments
+This study does not include any external funding.
+We express our heartfelt gratitude to Dr. Sajib Saha (MBBS, BCS, DO-
+National Institute of Ophthalmology, eleven years of experience) and Dr.
+CRediT authorship contribution statement
+Synthia Kor (MBBS, BCS, CMU, MO - Sylhet MAG Osmani Medical Col-
+lege, ten years of experience) for their valuable contribution as medical
+Musarrat Zeba: Conceptualization, Formal analysis, Methodology,
+professionals to validate and verify our results. Both are licensed by the
+Writing – original draft, Validation, Writing – review & editing; Abdul-
+Bangladesh Medical & Dental Council (BMDC).
+lah Al Mamun: Conceptualization, Formal analysis, Methodology, Writ-
+ing – original draft, Validation, Writing – review & editing; Kishoar Ja-
+16
+
+===== PAGE 17 =====
+M. Zeba et al. Expert Systems With Applications 329 (2026) 132966
+Appendix A
+Short Form Full Form Short Form Full Form
+AI Artificial Intelligence LLMs Large Language Models
+Logical Observation Identifiers
+AdamW Adaptive Moment Estimation with Weight Decay LOINC Names and Codes
+AUC Area Under the Curve LoRA Low-Rank Adaptation
+BCS Bangladesh Civil Service MBBS Bachelor of Medicine, Bachelor of
+Surgery
+BERTScore BERT-based Similarity Score MCC Matthews Correlation Coefficient
+Medical Error Detection and
+BioClinicalBERT Biomedical Clinical BERT MEDIQA-CORR Correction Shared Task
+BLEU Bilingual Evaluation Understudy MIMIC-III Medical Information Mart for Intensive
+Care III
+BMDC Bangladesh Medical and Dental Council MIMIC-IV Medical Information Mart for Intensive
+Care IV
+Continuous Hallucination Elimination
+CHECK and Knowledge Checking MiniCheck Efficient Fact-checking Model
+CMU Chittagong Medical University NER Named Entity Recognition
+DO doctor of Osteopathy NLI Natural Language Inference
+Dual-layer fact-checking framework
+DOSSIER for Electronic Health Records NLL Negative Log-Likelihood
+EHR Electronic Health Record NLP Natural Language Processing
+EHRs Electronic Health Records NSW New South Wales
+EMNLP Empirical Methods in Natural Language Processing NT Northern Territory
+FACTPICO Factuality Evaluation using PICO Framework PICO Population, Intervention, Comparator,
+Outcome
+FactSelfCheck Fact-level Self Checking PMLR Proceedings of Machine Learning Re-
+search
+FDR False Discovery Rate RAG Retrieval-Augmented Generation
+Finch-Zk Zero-knowledge hallucination detection framework ROUGE Recall-Oriented Understudy for Gisting
+Evaluation
+Normalized Naming System for
+GPU Graphics Processing Unit RxNorm Generic and Branded Drugs
+Systematized Nomenclature
+GraphCheck Graph-based Fact-checking Model SNOMED-CT of Medicine Clinical Terms
+International Classification of Sentence Bidirectional Encoder
+ICD-9 Diseases, Ninth Revision Sentence-BERT Representations from Transformers
+ICLR International Conference on Learning Representations USMLE United States Medical Licensing Exami-
+nation
+LLM Large Language Model
+17
+
+===== PAGE 18 =====
+M. Zeba et al. Expert Systems With Applications 329 (2026) 132966
+References conference on agents and artificial intelligence (ICAART). SCITEPRESS. https://doi.org/
+10.5220/0012900000003838
+Anthropic (2023a). Claude 2. https://www.anthropic.com/index/claude-2. Accessed: Oc- Kweon, S., Kim, J., Kim, J., Im, S., Cho, E., Bae, S., Oh, J., Lee, G., Moon, J. H., You, S. C.,
+tober 19, 2025. Baek, S., Han, C. H., Jung, Y. B., Jo, Y., & Choi, E. (2024). Publicly shareable clinical
+Anthropic (2023b). Releasing claude instant 1.2. https://www.anthropic.com/index/ large language model built on synthetic clinical notes Findings of the Association for
+releasing-claude-instant-1-2. Accessed: October 19, 2025. Computational Linguistics: ACL 2024. 5148–5168.
+Batterton, K. A., & Hale, K. N. (2017). The likert scale what it is and how to use it. Phalanx, Lee, G., Hwang, H., Bae, S., Kwon, Y., Shin, W., Yang, S., Seo, M., Kim, J.-Y., & Choi,
+50(2), 32–39. E. (2022). Ehrsql: A practical text-to-sql benchmark for electronic health records. Ad-
+Ben Abacha, A., Yim, W.-W., Fu, Y., Sun, Z., Xia, F., & Yetisgen, M. (2024). Overview vances in Neural Information Processing Systems, 35, 15589–15601.
+of the MEDIQA-CORR 2024 shared task on medical error detection and correction. In Lewis, P., Perez, E., Piktus, A., Petroni, F., Karpukhin, V., Goyal, N., Küttler, H., Lewis,
+Proceedings of the 2024 conference on clinical natural language processing (clinicalNLP)
+M., Yih, W.-t., Rocktäschel, T., Riedel, S., & Kiela, D. (2020). Retrieval-augmented
+(pp. 596–603). Association for Computational Linguistics. generation for knowledge-intensive NLP tasks. arXiv preprint arXiv:2005.11401.
+Chen, X., Zhang, S., Li, X., Ma, R., & Zhao, Q. (2025a). DairygoatQA: A knowledge graph Li, S., Tan, W., Zhang, C., Li, J., Ren, H., Guo, Y., Jia, J., Liu, Y., Pan, X., Guo, J. et al.
+enhanced large language models approach for question answering in the dairy goat (2025). Taming large language models to implement diagnosis and evaluating the gen-
+domain. Expert Systems with Applications, (130146). eration of LLMs at the semantic similarity level in acupuncture and moxibustion. Expert
+Chen, Y., Liu, H., Liu, Y., Xie, J., Yang, R., Yuan, H., Fu, Y., Zhou, P. Y., Chen, Q., Caver- Systems with Applications, 264, 125920.
+lee, J., & Li, I. (2025b). Graphcheck: Breaking long-term text barriers with extracted Lin, C., & Kuo, C.-F. (2025). Roles and potential of large language models in healthcare:
+knowledge graph-powered fact-checking. arXiv preprint arXiv:2502.16514. A comprehensive review. Biomedical Journal, (100868).
+DSS Solutions (2024). Benchmarking LLM inference backends. DSS Solu- Lv, B., Tang, C., Liu, N., Liu, X., Zhang, R., & Yu, Y. (2025). Mire: A medical informa-
+tions Tech Blog. [Online]. Available: https://dsssolutions.com/2024/06/17/ tion enhanced framework for long-tail medical dialogue synthesis. Expert Systems with
+benchmarking-llm-inference-backends/ Applications, (130905).
+Feng, Y. (2025). Counterfactual probing for hallucination detection and mitigation in large Maynez, J., Narayan, S., Bohnet, B., & McDonald, R. (2020). On faithfulness and factuality
+language models. arXiv preprint arXiv:2508.01862. in abstractive summarization. arXiv preprint arXiv:2005.00661.
+Garcia-Fernandez, C., Felipe, L., Shotande, M., Zitu, M., Tripathi, A., Rasool, G., El Naqa, Noy, N. F., Shah, N. H., Whetzel, P. L., Dai, B., Dorf, M., Griffith, N., Jonquet, C., Rubin,
+I., Rudrapatna, V., & Valdes, G. (2025). Trustworthy AI for medicine: Continuous hal- D. L., Storey, M.-A., Chute, C. G., & Musen, M. A. (2009). Bioportal: Ontologies and
+lucination detection and elimination with CHECK. arXiv preprint arXiv:2506.11129. integrated data resources at the click of a mouse. Nucleic Acids Research, 37(suppl_2),
+Geroimenko, V. (2025). Generative AI hallucinations in healthcare: A challenge for prompt W170–W173.
+engineering and creativity. In Human-computer creativity: Generative AI in education, art, Ong, J. C. L., Chang, S. Y.-H., William, W., Butte, A. J., Shah, N. H., Chew, L. S. T., Liu, N.,
+and healthcare (pp. 321–335). Springer. Doshi-Velez, F., Lu, W., Savulescu, J. et al. (2024). Ethical and regulatory challenges
+Goel, A., Schwartz, D., & Qi, Y. (2025). Zero-knowledge LLM hallucination detec- of large language models in medicine. The Lancet Digital Health, 6(6), e428–e432.
+tion and mitigation through fine-grained cross-model consistency. arXiv preprint Pal, A., Umapathi, L. K., & Sankarasubbu, M. (2023). Med-halt: Medical domain halluci-
+arXiv:2508.14314. nation test for large language models. arXiv preprint arXiv:2307.15343.
+Han, P., Li, X., Jing, S., & Wei, J. (2025a). Dynamic feature fusion guiding and multimodal Quelle, D., & Bovet, A. (2024). The perils and promises of fact-checking with large lan-
+large language model refining for medical image report generation. Expert Systems with guage models. Frontiers in Artificial Intelligence, 7, 1341697.
+Applications, (130082). Rawte, V., Sheth, A., & Das, A. (2023). A survey of hallucination in large foundation
+Han, T., Adams, L. C., Papaioannou, J.-M., Grundmann, P., Oberhauser, T., Figueroa, models. arXiv preprint arXiv:2309.05922.
+A., Löser, A., Truhn, D., & Bressem, K. K. (2025). MedAlpaca – an open-source Red Hat Developer (2024). Deploy llama 3 8b with vLLM. Red Hat Devel-
+collection of medical conversational AI models and training data. arXiv preprint oper. [Online]. Available: . https://developers.redhat.com/articles/2024/06/18/
+arXiv:2304.08247. deploy-llama-3-8b-with-vllm
+Hegselmann, S., Shen, S. Z., Gierse, F., Agrawal, M., Sontag, D., & Jiang, X. (2024). A Roziere, B., Gehring, J., Gloeckle, F., Sootla, S., Gat, I., Tan, X. E., Adi, Y., Liu, J., Sauvestre,
+data-centric approach to generate faithful and high quality patient summaries with R., Remez, T. et al. (2023). Code llama: Open foundation models for code. arXiv
+large language models. arXiv preprint arXiv:2402.15422. preprint arXiv:2308.12950.
+Heo, S., Son, S., & Park, H. (2025). Halucheck: Explainable and verifiable automation Sawczyn, A., Binkowski, J., Janiak, D., Gabrys, B., & Kajdanowicz, T. (2025). Fact-
+for detecting hallucinations in LLM responses. Expert Systems with Applications, 272, SelfCheck: Fact-level black-box hallucination detection for LLMs. arXiv preprint
+126712. arXiv:2503.17229.
+Hu, E. J., Shen, Y., Wallis, P., Allen-Zhu, Z., Li, Y., Wang, S., Wang, L., Chen, W. et al. Shi, J., Zhao, J., Wu, X., Xu, R., Jiang, Y.-H., & He, L. (2025). Mitigating reasoning hallu-
+(2022). Lora: Low-rank adaptation of large language models. ICLR, 1(2), 3. cination through multi-agent collaborative filtering. Expert Systems with Applications,
+Huang, L., Yu, W., Ma, W., Zhong, W., Feng, Z., Wang, H., Chen, Q., Peng, W., 263, 125723.
+Feng, X., Qin, B., & Liu, T. (2023). A survey on hallucination in large lan- Shirish Keskar, N., Mudigere, D., Nocedal, J., Smelyanskiy, M., & Tang, P. T. P. (2016).
+guage models: Principles, taxonomy, challenges, and open questions. arXiv preprint On large-batch training for deep learning: Generalization gap and sharp minima. ArXiv
+arXiv:10.1145/3703155. e-prints arXiv:1609.04836,
+Huang, L., Yu, W., Ma, W., Zhong, W., Feng, Z., Wang, H., Chen, Q., Peng, W., Feng, Shuster, K., Poff, S., Chen, M., Kiela, D., & Weston, J. (2021). Retrieval augmentation
+X., Qin, B., & Liu, T. (2025). A survey on hallucination in large language models: reduces hallucination in conversation. In Findings of the association for computational
+Principles, taxonomy, challenges, and open questions. ACM Transactions on Information linguistics: EMNLP 2021 (pp. 3784–3803). Association for Computational Linguistics.
+Systems, 43(2), 1–55. Siino, M. (2024). Brainllama at semeval-2024 task 6: Prompting llama to detect hallu-
+Ji, Z., Lee, N., Frieske, R., Yu, T., Su, D., Xu, Y., Ishii, E., Bang, Y. J., Madotto, A., & Fung, cinations and related observable overgeneration mistakes. In Proceedings of the 18th
+P. (2023). Survey of hallucination in natural language generation. ACM Computing international workshop on semantic evaluation (semeval-2024) (pp. 82–87).
+Surveys, 55(12), 1–38. Siino, M., & Tinnirello, I. (2024). Gpt hallucination detection through prompt engineering.
+Johnson, A. E. W., Pollard, T. J., Shen, L., Lehman, L.-w. H., Feng, M., Ghassemi, M., In Proc. of the 25th working notes of the conference and labs of the evaluation forum (pp.
+Moody, B., Szolovits, P., Anthony Celi, L., & Mark, R. G. (2016a). Mimic-III, a freely 712–721). (vol. 3740).
+accessible critical care database. Scientific Data, 3(1), 1–9. Singhal, K., Azizi, S., Tu, T., Mahdavi, S. S., Wei, J., Chung, H. W., Scales, N., Tanwani,
+Johnson, A. E. W., Pollard, T. J., Shen, L. H., Lehman, L. H., Feng, M., Ghassemi, M., A., Cole-Lewis, H., Pfohl, S., Payne, P., Seneviratne, M., Gamble, P., Kelly, C., Babiker,
+Moody, B., Szolovits, P., Celi, L. A., & Mark, R. G. (2016b). Mimic-III, a freely accessible A., Schärli, N., Chowdhery, A., Mansfield, P., Demner-Fushman, D., Blaise, A. Y. A.,
+critical care database. Scientific Data, 3, 160035. https://doi.org/10.1038/sdata.2016. Webster, D., Corrado, G. S., Matias, Y., Chou, K., Gottweis, J., Tomasev, N., Liu, Y.,
+35 Rajkomar, A., Barral, J., Semturs, C., Karthikesalingam, A., & Natarajan, V. (2023).
+Johnson, O. V., Xinying, C., Khaw, K. W., & Lee, M. H. (2023). ps-CALR: Periodic- Large language models encode clinical knowledge. Nature, 620(7972), 172–180. Epub
+shift cosine annealing learning rate for deep neural networks. IEEE access, 11, 2023 Jul 12. https://doi.org/10.1038/s41586-023-06291-2
+139171–139186. Tang, L., Laban, P., & Durrett, G. (2024). MiniCheck: Efficient fact-checking of llms on
+Joseph, S. A., Chen, L., Trienes, J., Göke, H. L., Coers, M., Xu, W., Wallace, B. C., & Li, J. J. grounding documents. arXiv preprint arXiv:2404.10774.
+(2024). FactPico: Factuality evaluation for plain language summarization of medical Tang, L., Sun, Z., Ma, Y., Yang, G., Gu, Y., Yadav, V., Weng, W., He, Z., Wang, Y., & Yu, H.
+evidence. arXiv preprint arXiv:2402.11456. (2023). Evaluating large language models on medical evidence summarization. NPJ
+Kang, T., Sun, Y., Kim, J. H., Ta, C., Perotte, A., Schiffer, K., Wu, M., Zhao, Y., Moustafa- Digital Medicine, 6(1), 158.
+Fahmy, N., Peng, Y. et al. (2023). Evidencemap: A three-level knowledge represen- Thirunavukarasu, A. J., Ting, D. S. J., Elangovan, K., Gutierrez, L., Tan, T. F., & Ting, D.
+tation for medical evidence computation and comprehension. Journal of the American S. W. (2023). Large language models in medicine. Nature Medicine, 29(8), 1930–1940.
+Medical Informatics Association, 30(6), 1022–1031. Thorne, J., & Vlachos, A. (2018). Automated fact checking: Task formulations, methods
+Karabacak, M., & Margetis, K. (2023). Embracing large language models for medical ap- and future directions. arXiv preprint arXiv:1806.07687.
+plications: Opportunities and challenges. Cureus, 15(5). Toma, A., Lawler, P. R., Ba, J., Krishnan, R. G., Rubin, B. B., & Wang, B. (2023). Clinical
+Kim, Y., Jeong, H., Chen, S., Li, S. S., Lu, M., Alhamoud, K., Mun, J., Grau, C., Jung, camel: An open expert-level medical language model with dialogue-based knowledge
+M., Gameiro, R. et al. (2025). Medical hallucinations in foundation models and their encoding. arXiv preprint arXiv:2305.12031.
+impact on healthcare. arXiv preprint arXiv:2503.05777. Tonmoy, S. M., Zaman, S. M., Jain, V., Rani, A., Rawte, V., Chadha, A., & Das, A. (2024). A
+Kong, L., Zhang, Y., Zhong, X., Fu, H., Wang, Y., & Liu, H. (2025). HaluGNN: Hallucination comprehensive survey of hallucination mitigation techniques in large language mod-
+detection in large language models using graph neural network. Expert Systems with els. arXiv preprint arXiv:2401.01313.
+Applications, (p. 130857). Touvron, H., Martin, L., Stone, K., Albert, P., Almahairi, A., Babaei, Y., Bashlykov, N.,
+Košprdic´, M., Ljajic´, A., Medvecki, D., Bašaragin, B., & Milosevic, N. (2024). Scientific Batra, S., Bhargava, P., Bhosale, S. et al. (2023). Llama 2: Open foundation and fine-
+claim verification with fine-tuned NLI models. In Proceedings of the 16th international tuned chat models. arXiv preprint arXiv:2307.09288.
+18
+
+===== PAGE 19 =====
+M. Zeba et al. Expert Systems With Applications 329 (2026) 132966
+Vladika, J., Schneider, P., & Matthes, F. (2023). HealthFC: Verifying health claims with Xu, X., Chen, Y., & Miao, J. (2024). Opportunities, challenges, and future directions of
+evidence-based medical fact-checking. arXiv preprint arXiv:2309.08503. large language models, including chatGPT in medical education: A systematic scoping
+Vykopal, I., Pikuliak, M., Ostermann, S., & Šimko, M. (2024). Generative large review. Journal of Educational Evaluation for Health Professions, 21, 6.
+language models in automated fact-checking: A survey. arXiv preprint Yang, R., Tan, T. F., Lu, W., Thirunavukarasu, A. J., Ting, D. S. W., & Liu, N. (2023). Large
+arXiv:2407.02351. language models in health care: Development, applications, and challenges. Health
+Wang, G., Yang, G., Du, Z., Fan, L., & Li, X. (2023). ClinicalGPT: Large language models Care Science, 2(4), 255–263.
+finetuned with diverse medical data and comprehensive evaluation. arXiv preprint Zhang, H., Nagesh, S., Shyani, M., & Mishra, N. (2024). DOSSIER: Fact checking in elec-
+arXiv:2306.09968. tronic health records while preserving patient privacy. In K. Deshpande, M. Fiterau,
+Wu, Y., Zhang, J., Chen, X., Yao, X., & Chen, Z. (2025). Contrastive learning with large S. Joshi, Z. Lipton, R. Ranganath, & I. Urteaga (Eds.), Proceedings of the 9th machine
+language models for medical code prediction. Expert Systems with Applications, 277, learning for healthcare conference. PMLR (vol. 252). Proceedings of Machine Learning
+127241. Research.
+Xu, T., Chen, L., Hu, Z., & Li, B. (2025). Staf-LLM: A scalable and task-adaptive fine- Zhao, X., Zhang, H., Pan, X., Yao, W., Yu, D., Wu, T., & Chen, J. (2024). Fact-and-
+tuning framework for large language models in medical domain. Expert Systems with reflection (far) improves confidence calibration of large language models. arXiv
+Applications, 281, 127582. preprint arXiv:2402.17124.
+19

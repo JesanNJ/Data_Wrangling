@@ -1,0 +1,71 @@
+M.Zebaetal.,col2,col3,col4,col5,col6,Exper,t Systems With Applications,329 (2026) 132966
+(EHRs). These fi,ndings confi,rm that,LoRA provides a scal,able and com-,and the grou,nd truths from the co,rresponding EHRs. T,hese checks are
+putationally feas,ible pathwa,y to fine,-tune large medical l,anguage mod-,constructed i,n such a way that it,is able to detect an,y discrepancies
+els in resource-c,onstrained r,esearch,environments.,,or factual in,correctness in the su,"mmaries, such as nu",merical correct-
+,,,,,"ness, tempor","al alignment, and oth",er rationales compar,ed to the source
+3.1.2. Optimizat,ion setup,,,,data. The mo,dule functions by foll,owing a series of dete,"rministic stages,"
+The fine-tuni,ng objective,is to m,inimize the negative,log-likelihood,which begin,with extracting appro,"priate propositions,",and then by log-
+(NLL) of generat,ing target to,kens giv,en the input sequenc,"e, as shown in",ical rule-base,d evaluation. Finally,", a verdict is genera",ted after all the
+Eq. (4):,,,,,checks have,been applied to each,of the propositions.,Each stage is in-
+𝑁,,,,,dependent of,any large language re,"asoning model, whic",h makes the pro-
+∑ 𝜃 𝑃,"𝑦 𝑥, ,","𝑥 ,",,(4),cess transpar,ent.,,
+( ) = − log,( ∣ … 𝜃 𝑖 𝑖,) 1,,,,,,
+𝑖=1,,,,,,,,
+where 𝜃 represe,nts the adju,sted par,"ameters, 𝑥 the input",tokens and 𝑦,,,,
+the correspondin,g target tok,ens. We,𝑖 used the AdamW op,𝑖 timizer with a,3.2.1. Fact a,nd claim extraction,,
+cosine scheduler,for the lea,rning ra,te. Gradient accumul,ation was ap-,,,,
+plied to simulate,larger batc,h sizes.,,,Each prop,osition is formally c,haracterized as a tup,le as in Eq. (5).
+,,,,,In this repres,"entation, e denotes a",clinical entity such,as a medication
+,,,,,orlaboratory,"test,adenotesitsatt","ribute(forexample,","adiagnosis,pre-"
+LoRA Pseudocode,:. For clarit,y and re,"producibility, Algorit",hm 1 presents,,,,
+a concise pseud,ocode descr,iption o,f the LoRA fine-tuni,"ng workflow,","scription, or","measurement), v cap",tures the correspond,"ing value, and t"
+adapted from H,u et al. (202,2). The,pseudocode follows t,he mathemat-,marks the ti,me reference. This str,ucture helps to ensur,e that each fac-
+ical formulation,introduced,in Eq. (,2) and the optimizat,ion procedure,tual statemen,t extracted from bot,h the summary and t,he EHR is com-
+described earlier,.,,,,plete and cle,arly defined. Without,"these components,",propositions can
+,,,,,become inco,"mplete, underspecifie","d, or misleading in a",clinical context.
+Algorithm 1 Lo,RA fine-tuni,ng proc,edure.,,"For example,",just noting the entit,"y “metoprolol"" witho",ut the attribute
+Require: Pre-tr,ained model, with,"parameters {𝑊}, da","taset , target","“dosage"" or t meaning. Sim","he value “50 mg dail ilarly, omitting the t","y"" does not represent emporal marker (“on","the full clinical discharge"", “on"
+layers  (e.g,"., 𝑊 , 𝑊 ), r 𝑞 𝑣","ank 𝑟, s","caling factor 𝛼, optim",izer hyperpa-,"day2"")canc",auseproblemsfortim,e-sensitivecondition,sortreatments.
+"rameters (lr, Ensure: Fine-tu","epochs, bat ned low-ran",chsize) k a_dapt,"ers {𝐴, 𝐵} and merge",d weights 𝑊′,,,,
+1: Initializatio,n:,,,,"𝑝= (𝑒, 𝑎, 𝑣, 𝑡),",,,(5)
+2: for all modu,les 𝑊 ∈,do,,,In practic,"e, we extract (𝑒, 𝑎, 𝑣,",𝑡) from both the gen,erated summary
+3: Freeze ba,se weight 𝑊,,⊳ preserve pretrain,ed parameters,𝑆 and the co,rresponding EHR do,cument 𝐸 using a de,terministic rule-
+4: end for,,,,,based pipelin,"e. First, each docume",nt is segmented into s,entences. A clin-
+5: for all 𝑊 ∈, do,,,,ical named-e,ntity recognizer then,identifies spans corr,esponding to di-
+6: Initialize,"𝐴∈ℝ𝑑×𝑟, 𝐵",∈ℝ𝑘×𝑟,"(e.g., (0, 𝜎2))",,"agnoses, proc","edures, medications,",and laboratory tests.,These spans are
+7: end for,,,,,normalized t,o standard biomedical,concepts (for exampl,"e, SNOMED-CT,"
+8: Initialize opt,imizer (Ada,mW) ov,er adapter parameter,"s {𝐴, 𝐵}","RxNorm, LOI",NC) using BioPortal (,"Noy et al., 2009), wh",ich provides the
+9: Training Ph,ase:,,,,entity field 𝑒,and ensures consiste,nt concept normaliza,tion across doc-
+10: for 𝑒= 1 to,epochs do,,,,uments.,,,
+11: for each,mini-batch,𝐵 ⊂ 𝑥,do,,For each,"sentence, we infer an",attribute 𝑎 by applyi,ng dependency-
+12: 𝐿←0,,,,,based pattern,s and lexical cues suc,"h as “diagnosed with""",", “treated with"","
+13: ea,ch sample,,,,"“startedon"",","“underwent"",or“lab","value"".Thevalue i",sextractedfrom
+for,𝑥,∈𝐵 d 𝑥,o,,,,𝑣,
+14: fo,r all target l,ayer 𝑊,∈ do,,the local con,text of each entity-at,"tribute pair, combin",ing numeric ex-
+15:,𝑧←𝐵⊤𝑥,,,,pressions (fo,"r example, “50 mg"",","“38.5 °C""), qualitativ",e labels (“posi-
+16:,Δ𝑦← 𝛼𝐴𝑧 𝑟,,,,"tive"", “elevat","ed""), and frequency o",r duration phrases (“t,"wice daily"", “for"
+17:,𝑦←𝑊𝑥+,Δ𝑦,,,"three days"").",Temporal markers 𝑡 a,re derived from expl,icit time expres-
+18: en,d for,,,,sions (“on da,"y 2"", “before dischar","ge"", calendar dates)",and from docu-
+19: Ac,cumulate lo,ss 𝓁(𝑥) i,nto 𝐿,,ment structu,re (admission and dis,"charge times), which",are normalized
+20: end f,or,,,,to a patient-s,pecific timeline.,,
+21: 𝐿←,𝐿∕|𝐵 𝑥|,,,,If a sente,nce mentions multip,"le distinct (entity,","attribute, value,"
+22: Backp,ropagate gr,adients,"(only for {𝐴, 𝐵})",,time) combin,"ations, it is split into",several atomic prop,ositions so that
+23: Upda,"te {𝐴, 𝐵} via",Adam,W optimizer,,each proposi,tion 𝑝 corresponds to,exactly one factual,"claim. Formally,"
+24: end for,,,,,the summary,𝑆 and EHR 𝐸 are de,composed into sets o,f atomic propo-
+25: end for,,,,,"sitions, as sh",own in Eq. (6):,,
+26: Merging Pha,se (optiona,l):,,,,,,
+,,,,,{ 𝑆,} { 𝑆 𝐸,} 𝐸,(6)
+27: for all 𝑊 ∈, do,,,,"𝑃 = 𝑝 , … 𝑆 1",", 𝑝 , 𝑃 = 𝑝 , … , 𝑚 𝐸 1","𝑝 , 𝑛",
+28: 𝑊′ ←𝑊,+ 𝛼𝐴𝐵⊤,,⊳ merge adapters into,base weights,,,,
+29:,𝑟,,,,For reliab,"ility, we did not use t",he extracted proposit,ions directly; in-
+endfor 30: mer,ged weight,s ′,(or retain,for modular,"stead, we inv",olved clinicians to ev,aluate the generated,proposition sets.
+return,,{𝑊 },"{𝐴, 𝐵}",,,,,
+adapters),,,,,The clinician,s verified whether th,"e extracted (e, a,v,t)",tuples correctly
+,,,,,captured the,clinical context of the,"original text, especia",lly in more sen-
+,,,,,sitive cases.,This additional huma,n-in-the-loop validat,ion step helped
+,,,,,us reduce the,noise and ensure the,accuracy of clinical c,ontexts. Further
+3.2. Fact checkin,g module,,,,evaluation de,tails have been discu,ssed in Section 4.7 as,well as Table 5.
+,,,,,This deco,mposition makes the,mapping from text to,propositions ex-
+The fact-chec,king modul,e consist,s of various methods,to ensure con-,plicit and rep,"roducible, and the pi",peline remains fully,"non-LLM-based,"
+sistency checks.,All the step,s of ver,ification operate on,the structured,which also m,eans any clinical NE,R and temporal tagge,r can be substi-
+propositions tha,t were extrac,ted bot,h from the LLM-gener,ated summary,tuted in this,step without changin,g the downstream ve,rification logic.

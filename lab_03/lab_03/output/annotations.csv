@@ -1,0 +1,10 @@
+page,type,author,comment,highlighted_text,rect
+1,Highlight,Reviewer A,Key term 'hallucination' highlighted on page 1,hallucination,"[100, 161, 185, 176]"
+1,Text,Reviewer B,Please verify the claim on page 1.,,"[555, 162, 571, 178]"
+1,FreeText,,CHECK THIS,,"[104, 181, 224, 203]"
+2,Highlight,Reviewer A,Key term 'hallucination' highlighted on page 2,Hallucination,"[136, 379, 187, 388]"
+2,Text,Reviewer B,Please verify the claim on page 2.,,"[555, 380, 571, 396]"
+2,FreeText,,CHECK THIS,,"[138, 394, 258, 416]"
+3,Highlight,Reviewer A,Key term 'hallucination' highlighted on page 3,hallucination,"[76, 66, 126, 75]"
+3,Text,Reviewer B,Please verify the claim on page 3.,,"[555, 66, 571, 82]"
+3,FreeText,,CHECK THIS,,"[78, 80, 198, 102]"

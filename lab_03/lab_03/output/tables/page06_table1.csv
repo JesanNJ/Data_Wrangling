@@ -1,0 +1,39 @@
+M.Zebaetal.,col2,col3,col4,col5,col6,col7,Expert Sy,stems With,Applications 3,29 (2026) 132966
+Fig. 2. The workflo,w illustrates how L,oRA fine-tuni,ng is applied,to a large language,model (LLM),to generate,medical summa,ries from,patient EHR,s. The generated
+summaries and EHR,source records are,decomposed i,nto structur,"ed propositions, whi",ch are then c,ompared usi,ng consistency,checkers t,o evaluate fa,ctual alignment.
+Contradictions and,unsupported claim,s are identified,through the,logical consistency,"rules, which l",ater result in,a verdict assig,nment for,each propos,ition (Supported
+or Not Supported).,,,,,,,,,,
+Theoretical Formu,lation of LoRA:.,Consider a l,inear trans,formation in,utilized in E,q. (3):,,,,
+a pre-trained neu,ral model define,d by a weig,ht matrix 𝑊,∈ℝ𝑑×𝑘. In,𝛼,⊤,,,,(3)
+conventional fine,"-tuning, all entrie",s of 𝑊 are u,pdated dur,ing training.,𝑦= 𝑊𝑥+ 𝑟,𝐴(𝐵 𝑥),,,,
+"LoRA, however, i",ntroduces a train,able low-rank,update Δ𝑊,", while pre-",where 𝑥,represents,the input of t,he layer.,This formu,lation enables
+serving the origin,al weights as stat,"ic, defined in",Eq. (1):,,LoRA to lea,rn task-spe,cific residual,updates,while main,taining the in-
+,,,,,tegrityofth,epre-traine,drepresentati,ons.Grad,ientsarep,ropagatedonly
+"𝑊′ = 𝑊 + Δ𝑊,",Δ𝑊 = 𝐴𝐵⊤,,,(1),,,,,,
+,,,,,through the,matrices 𝐴,"and 𝐵, leavin",g the froz,en weights,𝑊 untouched.
+"Here, 𝑊 denotes",the frozen pre-tra,ined weight,matrix. 𝐴 an,d 𝐵 are low-,This selectiv,e gradient,propagation s,ignifican,tly reduces,computational
+rank matrices tha,t are learned dur,ing fine-tuni,"ng, where 𝐴",∈ℝ𝑑×𝑟 and,overhead an,d memory,consumption,compare,d to full fin,e-tuning.
+𝐵∈ℝ𝑘×𝑟 with 𝑟,"≪min(𝑑, 𝑘). The h",yperparamet,er 𝑟 represe,nts the rank,The opti,mization pr,ocess is carri,ed out us,ing the Ada,mW optimizer
+of the decomposi,tion and governs,the additiona,l paramete,r budget.,with a learn,ing rate ra,nging betwee,n 1 × 10−,4 and 5 × 10,"−5, depending"
+To control the,magnitude of th,e learned ad,"aptation, a",scaling coef-,on the com,plexity of t,he dataset an,d the sta,bility of the,convergence.
+ficient 𝛼 is introd,uced in Eq. (2):,,,,To further e,nhance co,mputational e,"fficiency,",mixed-pre,cision training
+,,,,,(fp16/bf16),"isused,an",dabatchsize,between,4and16is,typicallysuffi-
+𝑊′ = 𝑊 + 𝛼 𝐴𝐵⊤,,,,(2),,,,,,
+𝑟,,,,,cient to ensu,re stable co,nvergence wi,thout ove,rfitting. Up,on completion
+This formulati,on drastically red,uces the num,ber of trai,nable param-,of the fine-t,"uning, the l",earned low-ra,nk param,eters are m,erged with the
+eters from (𝑑𝑘),"to (𝑟(𝑑+ 𝑘)), al",lowing effici,ent adaptat,ion even for,base model,using the s,ame transform,ation de,fined in Eq,". (2), allowing"
+very large model,"s. In practice, 𝑟 is",typically sel,ected betw,een four and,deployment,without ad,ditional adap,ter comp,onents. Thi,s merging step
+"16, and 𝛼 betwee","n eight and 32,",balancing ad,aptation fl,exibility and,ensures that,the infere,nce speed and,memory,footprint r,emain equiva-
+training stability.,,,,,lent to the o,riginal mo,"del, preservin",g real-tim,e applicabi,lity.
+LoRA Optimizatio,n Procedure:. The,LoRA-based,fine-tuning,process can,Integration i,n Clinical S,ummarization:,. In this,"study, LoR",A was applied
+be described as a,sequence of effi,cient optimiz,ation steps.,"Initially, all",to fine-tune,the LLaMA,-3.1 (8B) mo,del using,more than,"40,000 patient"
+pre-trained mode,l parameters 𝑊,are frozen t,o preserve,general lin-,records from,the MIMI,C-III critical c,are data,base to gen,erate clinically
+guistic and seman,tic knowledge ob,tained from,large-scale,pre-training.,coherent dis,charge sum,maries. Adapt,ers were,selectively,integrated into
+LoRA then introd,uces trainable low,-rank matric,es 𝐴 and 𝐵,into targeted,the attentio,n sub-layer,"s, resulting in",fewer th,an 1% of t,he model’s pa-
+layers. Most com,"monly, the query",( ) and va,lue ( ) pr,ojection ma-,rameters be,ing update,d during fine-t,uning.,,
+,,𝑊 𝑞,𝑊 𝑣,,,,,,,
+trices in the mult,i-head attention,mechanism. T,his selectiv,e adaptation,This effi,cient adapt,ation allowed,stable c,onvergence,within a few
+ensures that only,the components,most respon,sible for co,ntextual rea-,epochs on li,mited hard,ware resourc,es while,preserving,the fluency of
+soning are fine-tu,ned for domain s,pecialization,.,,the model a,nd context,ual accuracy.,The resu,lting model,demonstrated
+During each f,"orward pass, the",adapted weig,ht 𝑊′ is a,pplied to the,better factu,al groundi,"ng, reduced h",allucina,"tion rates,",and improved
+input 𝑥. Substitu,ting the LoRA p,arameterizati,on from E,quation (2),alignment,with the st,ructured cont,ent of E,lectronic H,ealth Records

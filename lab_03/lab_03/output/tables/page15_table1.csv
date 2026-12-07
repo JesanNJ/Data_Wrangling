@@ -1,0 +1,67 @@
+M.Zebaetal.,col2,col3,col4,col5,col6,Expert Systems With Applications 3,29 (2026) 132966
+Table 9,,,,tions would turn,the module f,rom a pure detector into a,n assistive tool
+Comparison of differen,t models and their,accuracy o,n the MIMIC-III,that both diagno,ses and helps,"correct factual errors, a ne",ed highlighted
+clinical claim verificati,on task.,,,inrecentclinica,lNLPhalluci,"nationsurveys(Jietal.,20","23;Kimetal.,"
+Model,,Dataset,Accuracy (%),2025).,,,
+"Claude-1 (Anthropic, 20",23b),MIMIC-II,I 66.74,Future work,will also con,centrate on expanding th,e fact-checking
+Claude-1 (DOSSIER) (Zh,"ang et al., 2024)",MIMIC-II,I 70.53,module by integ,rating causal,reasoning into the current,temporal con-
+CodeLlama-13B (Roziere,"et al., 2023)",MIMIC-II,I 64.13,sistency assessm,ents. Concret,"ely, one direction is to mo",del patient tra-
+CodeLlama-13B (DOSSIE,"R) (Zhang et al., 202",4) MIMIC-II,I 65.76,jectories as caus,al or causal-in,"spired graphs, where nod",es represent di-
+MedAlpaca 7B (Han et al,"., 2025)",MIMIC-II,I 46.74,"agnoses, interve","ntions, and ou","tcomes, and edges encode p",lausible cause-
+ClinicalCamel 13B (Tom Asclepius 13B (Kweon et,"a et al., 2023) al., 2024)",MIMIC-II MIMIC-II,I 32.51 I 39.26,and-effect relatio,nships derive,d from clinical guidelines,or learned from
+Llama2 7B 32k (Touvron,"et al., 2023)",MIMIC-II,I 32.81,longitudinal EH,R data (Chen,"et al., 2025b). The tempor",al check could
+"T5-EHRSQL (Lee et al., 2",022),MIMIC-II,I 54.56,then be extended,to verify not,only that events occur in th,"e correct order,"
+"Claude-2 (Anthropic, 20",23a),MIMIC-II,I 70.65,but also that obs,erved pattern,s are consistent with know,n causal path-
+Claude-2 (DOSSIER) (Zh,"ang et al., 2024)",MIMIC-II,I 78.62,,,,
+,,,,ways (for examp,"le, “initiation",of anticoagulation should,follow diagno-
+OurModule,,MIMIC-II,I 79.13,sis of atrial fibril,"lation, not pr","ecede it"", or “improvement",in oxygenation
+,,,,should not caus,ally precede t,he start of mechanical ve,"ntilation""). An-"
+,,,,other strategy is,to employ si,mple structural-causal mod,els or counter-
+granular verification agai,nst Electronic He,alth Record,s (EHRs). The sys-,factual probes o,ver the propo,"sition graph, e.g., asking w",hether remov-
+tem recorded a ROUGE-1,score of 0.5797 a,nd a BERT,Score of 0.9120 for,ing a key interv,ention would,plausibly change downstr,eam outcomes
+summary generation. The,fact-checking m,odule reac,hed a precision of,and flagging su,mmaries that,imply clinically implausi,ble or causally
+"0.8904, a recall of 0.8234",", and an F1-scor",e of 0.8556,over 3786 propo-,inverted relatio,"nships (Feng,","2025; Goel et al., 2025)",. These causal
+sitions from 104 summar,ies. Clinician re,view (n =,2) judged roughly,constraints can,be combined,with the existing numeric,al and tempo-
+85% of a random subset,of summaries as,clinically a,"cceptable, and the",ral checks to inc,rease the syst,em’s ability to detect subtl,"e, yet clinically"
+logical checks successfull,y highlighted the,majority o,f remaining incon-,"important, hallu",cinations (Hu,"ang et al., 2025; Rawte et","al., 2023)."
+sistencies. The fact-check,ing module can,also serve,independently as,,,,
+a post-processing layer f,or any LLM-gen,erated sum,mary in the clini-,7. Conclusion,,,
+"cal domain, as it depend",s solely on deter,ministic log,ical checks rather,,,,
+than probabilistic langua,ge-model behavi,or (Thorne,"& Vlachos, 2018;",This work int,roduced a tw,o-stage framework for trust,worthy clinical
+"Vladika et al., 2023).",,,,summarization t,hat couples a,LoRA-fine-tuned LLaMA-3.,1-8B generator
+Although the propose,d system can als,o be appli,ed to evaluate the,with an indepen,"dent, LLM-fr",ee fact-checking module o,perating at the
+factual accuracy of sum,maries generate,d by othe,"r LLMs, our fine-",proposition leve,l. The LoRA a,daptation enables the base,LLaMA-3.1-8B
+tuned LLaMA-3.1-8B mo,del demonstrates,superior s,ummarization per-,model to special,"ize on long, n",oisy discharge summaries,from MIMIC-III
+formance in this study.,"However, the cu",rrent pipel,ine shows limited,while retaining,its strong lan,guage modeling capabiliti,"es, resulting in"
+robustness in critical and,less-explored m,edical dom,ains where highly,summaries with,competitive,ROUGE and BERTScore m,etrics and clin-
+specialized knowledge is,required. Exam,ples includ,e rare oncological,ically coherent,narratives. Cr,"ucially, the generator is i",ntegrated with
+"subtypes (e.g., hematolog",ic malignancies,with comp,"lex staging), pedi-",the verifier in a,way that sep,arates concerns: the LLaM,A-3.1-8B com-
+atric metabolic and gene,"tic disorders, or",transplant,medicine and in-,ponent is optimi,zed for fluen,"t, clinically appropriate te","xt, whereas the"
+tensive care scenarios in,volving multi-or,gan failure,". In such settings,",fact-checking mo,dule is optim,ized for fine-grained consi,stency with the
+the EHR may contain hig,hly technical ter,"minology,",uncommon proce-,underlying EHR.,This division,allows the system to ach,ieve high over-
+"dures, and nuanced temp",oral relationship,s that are,under-represented,"all performance,","that is, preci",sion of 0.8904 and F1-scor,e of 0.8556 on
+in the training data and,only partially c,overed by,generic ontologies,3786 propositio,"ns, while mai",ntaining transparency and,reproducibility
+"(Garcia-Fernandez et al.,",2025; Joseph et,"al., 2024).",This increases the,in the verificatio,n step.,,
+risk that the generator o,mits key events o,r that the v,erifier fails to rec-,At the same,"time, our res",ults highlight several areas,where robust-
+ognize domain-specific i,mplications (for i,"nstance, su",btle drug-drug in-,ness must be imp,roved before,deployment in safety-critic,al settings. The
+teractions in oncology or,transplant immu,nosuppress,ion regimens). Ro-,current extractio,n and verific,ation pipeline performs w,ell on common
+bustness in these domains,could be improv,ed by integ,rating richer med-,diagnoses and t,reatments bu,t remains less reliable in,highly special-
+"ical ontologies (e.g., subs",pecialty extensio,ns of SNOM,ED-CT or disease-,ized or under-re,presented do,"mains, such as rare onco","logic subtypes,"
+specific knowledge graph,"s), incorporating",domain-sp,"ecific lexicons, and",pediatric metabo,"lic disorders,",or complex transplant ca,ses. Addressing
+fine-tuning components o,n curated data f,rom specia,lized clinics (Chen,this will require,augmenting t,he proposition schema and,rule base with
+"et al., 2025b; Tang et al.,",2024).,,,richer subspecial,"ty ontologies,",improving the coverage of,entity normal-
+"At the same time, the",investigation an,d impleme,ntation of explicit,ization and imp,lication rules,", and incorporating causa",l and temporal
+reasoning mechanisms an,d automatic corr,ection of un,supported outputs,reasoning mecha,nisms capabl,e of capturing domain-spe,cific treatment
+remain open in the curren,t study. Our veri,fier currentl,y functions as a bi-,pathways. In ad,"dition, robust",ness could be strengthene,d through sys-
+nary gate: it labels propos,itions as Support,ed or Not S,"upported, but does",tematic evaluati,ons on extern,"al datasets, cross-institutio","nal validation,"
+not propose how to repa,ir them or rewrit,e the sum,mary. Future work,and uncertainty,quantificatio,n that exposes when the,verifier’s judg-
+could extend this by: (i) a,dding a symbolic,reasoning,layer that operates,ments are unreli,able and shou,ld be escalated for human,review.
+on the graph of extracted,propositions (n,odes as eve,"nts, edges as tem-",Despite these,"limitations, t",he proposed framework h,as the potential
+poral or logical relations),to propagate con,straints an,d identify minimal,to improve conc,rete clinical w,orkflows. In a discharge-s,ummary work-
+"sets of edits (Chen et al.,",2025b); (ii) gen,erating ca,ndidate “corrected,"flow, for exampl","e, the system",could act as a post-hoc sa,fety layer that
+"propositions"" by substitut",ing values or attr,ibutes from,the EHR and feed-,automatically fla,gs contradict,ions between the generate,d summary and
+ing them back into a cont,rolled rewriting s,tep (Ben Ab,"acha et al., 2024);","the EHR, such as",mismatched,"laboratory values, omitted","comorbidities,"
+and (iii) incorporating c,linician-in-the-lo,op workflo,ws where flagged,or missing treat,ments implie,d by diagnoses before the,clinician signs
+propositions are presente,d with explanati,ons (“nega,"tion conflict"", “nu-",off. In medicatio,n reconciliati,"on, it could check that the",described ther-
+"merical mismatch"", “mis",sing implied tre,"atment"") a",nd suggested fixes,apies and dosag,es align with,the structured medication,list and allergy
+that the user can accept,or modify (Kan,"g et al., 2",023). These direc-,"record, highlight",ing inconsiste,ncies that might otherwise,be overlooked.

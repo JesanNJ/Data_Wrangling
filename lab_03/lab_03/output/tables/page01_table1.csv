@@ -1,0 +1,50 @@
+col1,Exp,ert Systems Wi,th Applicat,ions 329 (2026) 13,2966,col7,col8,col9
+,,Contents lis,ts availab,le at ScienceDirec,t,,,
+,Exp,ert Syste,ms W,ith Applic,ations,,,
+,jour,nal homepag,e: www.e,lsevier.com/locat,e/eswa,,,
+Mitigating hallucinations,in he,althcare,LLMs,with gran,ular fact-,checking,,
+and domain-specific adapt,ation,,,,,,,
+"Musarrat Zeba a,b, Abdullah Al",Mamu,"n a,b, Kisho",ar Jah,"an Tithee a,c, D",ebopom S,"utradhar a,b,",,
+Mohaimenul Azam Khan Raiaan,"d,∗, S",addam Mu,"kta e, R",eem E. Moha,"med f, Md R",afiqul Islam,"g,",
+"Yakub Sebastian g, Mukhtar Hu",ssainf,", Sami Aza","m g,∗",,,,,
+a Applied Artificial Intelligence and Intelligent Systems (AA,IINS)Labo,"ratory,Dhaka,12","17,Banglad",esh,,,,
+"b Department of Computer Science and Engineering, United",Internatio,"nalUniversity,Dh","aka,1212,B",angladesh,,,,
+"c Department of Computer Science and Engineering, Daffo",dilInternati,"onalUniversity,D","haka,1341,",Bangladesh,,,,
+"d Department of Data Science and Artificial Intelligence, M",onashUniv,"ersity,Clayton,VI","C,3153,Au",stralia,,,,
+"e Department of Software Engineering, Lappeenranta-Lahti",University,"ofTechnology,La","ppeenranta,","53850,Finland",,,,
+"f Faculty of Science and Information Technology, Charles",DarwinUni,"versity,Sydney,N","SW,Australi",a,,,,
+"g Faculty of Science and Technology, Charles Darwin Univ","ersity,Casu","arina,NT,0909,",Australia,,,,,
+a r t i c l e i n f o,a b,s t r a c t,,,,,,
+Keywords:,In hea,"lthcare, it is ess",ential for,any Large Language,Model (LLM)-ge,nerated output to,be relia,"ble and accurate,"
+Large language models,partic,ularly in cases i,nvolving d,ecision-making and,patient safety.,"However, the out",puts ar,e often unreliable
+Hallucination mitigation,in suc,h critical areas,due to the,risk of hallucinated,outputs from t,he LLMs. To addre,ss this,"issue, we propose"
+Clinical text summarization Fact-checking,a fact-,checking modu,le that ope,rates independently,"of any LLM, al",ong with a domai,n-speci,fic summarization
+Domain-specific adaptation,model the MI,designed to mi MIC-III dataset,nimize hall and is pai,ucination rates. Our red with the fact-ch,"model is fine-tu ecking module,",ned using Low-Ra which uses numer,nk Ada ical te,ptation (LoRA) on sts for correctness
+,and lo,gical checks at,a granular,level through discr,ete logic in nat,ural language proc,essing,(NLP) to validate
+,facts a,gainst electroni,c health re,cords (EHRs). We tr,ained the LLM o,n the full MIMIC-I,II datas,et. For evaluation
+,of the,fact-checking m,"odule, we",sampled 104 summa,"ries, extracted t",hem into 3786 pro,positio,"ns, and used these"
+,as fact,s. The fact-chec,king modu,le achieves a precisi,"on of 0.8904, a","recall of 0.8234, an",d an F,1-score of 0.8556.
+,Additi,"onally, the LLM",summary,achieves a ROUGE-,1 score of 0.579,7 and a BERTScor,e of 0.9,120 for summary
+,qualit,y.,,,,,,
+1. Introduction,,,,This phenomenon,involves the,confident creati,on of i,nformation that
+,,,,is either unverifie,d or complete,ly false (Heo et a,"l., 202",5). It represents
+The medical sector is rapidly adopting,Artificia,l Intelligence,(AI),a significant hurd,le for the use,of LLMs in clini,cal pra,"ctice (Pal et al.,"
+"nowadays, but there are issues regarding th",e reliab,ility of the ou,tputs,2023). In the hea,lthcare domai,"n, minor inaccur",acies s,uch as incorrect
+"in the real-world use case (Han et al., 2025",a; Lin &,"Kuo, 2025).",Large,dosage of medica,"tions, invented","diagnoses, or di",storte,d laboratory val-
+language models (LLMs) usually have great,contribu,tions in healt,hcare,ues can have serio,us consequenc,es for patient saf,ety an,d disrupt clinical
+"when used (Xu et al., 2025). However, hallu",cination,s are a major d,raw-,workflows that ca,n drastically er,ode trust in AI-as,sisted,decision-making
+back in the use of LLMs in these sectors (Kim,"et al., 2",025). Because,", as a","(Geroimenko, 202","5; Lv et al., 2",025).,,
+"safety-critical domain, healthcare can not to",lerate d,iagnostic or fa,ctual,The exciting,potential and,challenges of l,arge l,anguage models
+"errors (Li et al., 2025). Therefore, critical are",as are of,ten not encour,aged,(LLMs) in healthc,are are now c,oming to light th,rough,recent research
+to use and depend on these AI tools. Studie,s reveal f,requent factu,al er-,(Karabacak & Ma,"rgetis, 2023;","Lv et al., 2025;",Wu et,"al., 2025). For"
+"rors in LLM-generated clinical summaries,",and pat,ient reports. T,hese,"instance, Med-Pa",LM 2 has show,n strong reason,ing ab,ilities in clinical
+errors further reduce clinician trust and slo,w adopti,on in practice,(Kim,question answeri,ng. They have,demonstrated ex,ceptio,nal performance
+"et al., 2025).",,,,and have showca,sed how speci,alized models ca,n help,with reasoning
+Hallucination continues to be a fundam,ental ch,allenge despit,e the,in complex clinic,al situations (,"Singhal et al., 20",23). T,o improve both
+"rapid advancement of LLMs (Maynez et al.,",2020; R,"awte et al., 2",023).,the contextual ac,curacy and th,e readability of,medica,"l texts, Clinical-"
+∗ Correspondeing authors.,,,,,,,,
+E-mail addresses: mohaimenul.raiaan@monas,h.edu (M,".A.K. Raiaan), s",ami.azam@,cdu.edu.au (S. Aza,m).,,,
+https://doi.org/10.1016/j.eswa.2026.132966,,,,,,,,
+Received 12 January 2026; Received in revised f,orm 25 A,pril 2026; Acce,pted 19 M,ay 2026,,,,
+Available online 22 May 2026,,,,,,,,
+0957-4174/© 2026 The Author(s). Published by,Elsevier L,td. This is an o,pen access,article under the CC,BY license ( http,://creativecommo,ns.org/,licenses/by/4.0/ ).
