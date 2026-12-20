@@ -1,0 +1,111 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>MindMap Studio</title>
+  <link rel="stylesheet" href="styles.css" />
+</head>
+<body>
+  <div id="app">
+    <!-- Top Toolbar -->
+    <header class="toolbar">
+      <div class="toolbar-group brand">
+        <div class="brand-dot"></div>
+        <span class="brand-name">MindMap Studio</span>
+      </div>
+
+      <div class="toolbar-group">
+        <button id="btn-add-node" class="btn btn-primary" title="Add Node (N)">
+          <span>+</span> Add Node
+        </button>
+        <button id="btn-connect" class="btn" title="Connect Nodes with Arrow (C)">
+          <span class="icon">↗</span> Connect
+        </button>
+      </div>
+
+      <div class="toolbar-group" id="color-picker-group" title="Node Color">
+        <button class="color-swatch" data-color="#ffffff" style="background:#ffffff" title="White"></button>
+        <button class="color-swatch" data-color="#dbeafe" style="background:#dbeafe" title="Blue"></button>
+        <button class="color-swatch" data-color="#dcfce7" style="background:#dcfce7" title="Green"></button>
+        <button class="color-swatch" data-color="#fef3c7" style="background:#fef3c7" title="Amber"></button>
+        <button class="color-swatch" data-color="#fce7f3" style="background:#fce7f3" title="Pink"></button>
+        <button class="color-swatch" data-color="#ede9fe" style="background:#ede9fe" title="Violet"></button>
+      </div>
+
+      <div class="toolbar-group">
+        <button id="btn-undo" class="btn" title="Undo (Ctrl+Z)" disabled>↶ Undo</button>
+        <button id="btn-redo" class="btn" title="Redo (Ctrl+Y)" disabled>↷ Redo</button>
+        <button id="btn-delete" class="btn btn-danger" title="Delete Selected (Del)" disabled>🗑 Delete</button>
+      </div>
+
+      <div class="toolbar-group">
+        <button id="btn-zoom-out" class="btn btn-icon" title="Zoom Out">−</button>
+        <span id="zoom-label" class="zoom-label">100%</span>
+        <button id="btn-zoom-in" class="btn btn-icon" title="Zoom In">+</button>
+        <button id="btn-zoom-reset" class="btn" title="Reset View">Reset</button>
+      </div>
+
+      <div class="toolbar-group">
+        <button id="btn-export" class="btn btn-success" title="Export as PNG">↓ Export PNG</button>
+      </div>
+    </header>
+
+    <!-- Left Shapes Sidebar (draw.io style) -->
+    <aside class="sidebar">
+      <div class="sidebar-title">Shapes</div>
+      <div class="shape-grid">
+        <div class="shape-item" draggable="true" data-shape="rounded" title="Drag onto canvas">
+          <div class="shape-preview preview-rounded"></div>
+          <span>Rounded</span>
+        </div>
+        <div class="shape-item" draggable="true" data-shape="rect" title="Drag onto canvas">
+          <div class="shape-preview preview-rect"></div>
+          <span>Rectangle</span>
+        </div>
+        <div class="shape-item" draggable="true" data-shape="ellipse" title="Drag onto canvas">
+          <div class="shape-preview preview-ellipse"></div>
+          <span>Circle</span>
+        </div>
+        <div class="shape-item" draggable="true" data-shape="diamond" title="Drag onto canvas">
+          <div class="shape-preview preview-diamond"></div>
+          <span>Diamond</span>
+        </div>
+        <div class="shape-item" draggable="true" data-shape="sticky" title="Drag onto canvas">
+          <div class="shape-preview preview-sticky"></div>
+          <span>Sticky Note</span>
+        </div>
+      </div>
+
+      <div class="sidebar-title" style="margin-top: 14px;">Connectors</div>
+      <button id="btn-sidebar-connect" class="sidebar-btn" title="Click two shapes to connect">
+        <span>↗</span> Arrow Line
+      </button>
+    </aside>
+
+    <!-- Infinite Canvas Viewport -->
+    <main id="viewport" class="viewport">
+      <div id="canvas-world" class="canvas-world">
+        <svg id="edges-layer" class="edges-layer">
+          <defs>
+            <marker id="arrowhead" markerWidth="10" markerHeight="7" refX="9" refY="3.5" orient="auto">
+              <polygon points="0 0, 10 3.5, 0 7" fill="#64748b" />
+            </marker>
+            <marker id="arrowhead-selected" markerWidth="10" markerHeight="7" refX="9" refY="3.5" orient="auto">
+              <polygon points="0 0, 10 3.5, 0 7" fill="#2563eb" />
+            </marker>
+          </defs>
+        </svg>
+        <div id="nodes-layer" class="nodes-layer"></div>
+      </div>
+
+      <!-- Subtle Status Hint -->
+      <div id="status-bar" class="status-bar">
+        Double-click canvas to add node • Drag background to pan • Scroll to zoom • Double-click node text to edit
+      </div>
+    </main>
+  </div>
+
+  <script src="app.js"></script>
+</body>
+</html>

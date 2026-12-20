@@ -1,0 +1,248 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>EcoTrack – Small Actions, Greener Planet</title>
+  <link rel="stylesheet" href="styles.css" />
+</head>
+<body>
+  <!-- Navbar -->
+  <header class="navbar">
+    <div class="container nav-inner">
+      <a href="#top" class="brand">
+        <span class="brand-icon">🌿</span>
+        <span>EcoTrack</span>
+      </a>
+      <nav class="nav-links" id="nav-links">
+        <a href="#facts">Facts</a>
+        <a href="#footprint">Footprint</a>
+        <a href="#recycling">Recycling</a>
+        <a href="#challenges">Challenges</a>
+        <a href="#lifestyle">Lifestyle</a>
+        <a href="#daily-tip">Daily Tip</a>
+      </nav>
+      <button class="menu-toggle" id="menu-toggle" aria-label="Toggle menu">☰</button>
+    </div>
+  </header>
+
+  <!-- Hero -->
+  <section id="top" class="hero">
+    <div class="container hero-grid">
+      <div class="hero-content reveal">
+        <span class="pill">Small Actions, Greener Planet</span>
+        <h1>Track your habits. Shrink your footprint.</h1>
+        <p>
+          Discover practical environmental facts, calculate your carbon impact, master recycling,
+          and build daily sustainable habits that add up to real change.
+        </p>
+        <div class="hero-actions">
+          <a href="#footprint" class="btn btn-primary">Calculate Footprint</a>
+          <a href="#challenges" class="btn btn-outline">Join a Challenge</a>
+        </div>
+      </div>
+      <div class="hero-visual reveal">
+        <div class="eco-orbit">
+          <div class="orbit-ring"></div>
+          <div class="orbit-core">🌍</div>
+          <div class="orbit-badge b1">♻️ Recycle</div>
+          <div class="orbit-badge b2">🚲 Commute</div>
+          <div class="orbit-badge b3">☀️ Solar</div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- Environmental Facts -->
+  <section id="facts" class="section">
+    <div class="container">
+      <div class="section-head reveal">
+        <h2>Environmental Facts</h2>
+        <p>Key numbers that show why everyday choices matter.</p>
+      </div>
+      <div class="cards-grid cols-4">
+        <article class="card stat-card reveal">
+          <div class="stat-num" data-target="8" data-suffix="M+">0</div>
+          <h3>Tons of Plastic</h3>
+          <p>Enter our oceans every year, threatening marine ecosystems.</p>
+        </article>
+        <article class="card stat-card reveal">
+          <div class="stat-num" data-target="95" data-suffix="%">0</div>
+          <h3>Energy Saved</h3>
+          <p>By recycling aluminum cans compared to making new ones from raw ore.</p>
+        </article>
+        <article class="card stat-card reveal">
+          <div class="stat-num" data-target="30" data-suffix="%">0</div>
+          <h3>Food Wasted</h3>
+          <p>Of global food produced is lost or wasted, driving ~8% of emissions.</p>
+        </article>
+        <article class="card stat-card reveal">
+          <div class="stat-num" data-target="22" data-suffix="kg">0</div>
+          <h3>CO₂ Absorbed</h3>
+          <p>By a single mature tree each year, while cooling surrounding air.</p>
+        </article>
+      </div>
+    </div>
+  </section>
+
+  <!-- Carbon Footprint Awareness -->
+  <section id="footprint" class="section section-alt">
+    <div class="container">
+      <div class="section-head reveal">
+        <h2>Carbon Footprint Awareness</h2>
+        <p>Adjust your weekly habits to estimate your annual CO₂ emissions.</p>
+      </div>
+      <div class="footprint-box reveal">
+        <div class="sliders">
+          <label class="slider-row">
+            <span>🚗 Car travel (km / week): <strong id="val-car">80</strong> km</span>
+            <input type="range" id="inp-car" min="0" max="500" value="80" />
+          </label>
+          <label class="slider-row">
+            <span>⚡ Electricity (kWh / month): <strong id="val-elec">250</strong> kWh</span>
+            <input type="range" id="inp-elec" min="50" max="1000" value="250" />
+          </label>
+          <label class="slider-row">
+            <span>🥩 Meat-based meals / week: <strong id="val-meat">7</strong></span>
+            <input type="range" id="inp-meat" min="0" max="21" value="7" />
+          </label>
+          <label class="slider-row">
+            <span>✈️ Short flights / year: <strong id="val-flights">2</strong></span>
+            <input type="range" id="inp-flights" min="0" max="12" value="2" />
+          </label>
+        </div>
+        <div class="footprint-result">
+          <div class="result-label">Estimated Annual Footprint</div>
+          <div class="result-value"><span id="co2-total">2.8</span> <small>tons CO₂e / yr</small></div>
+          <div class="meter-track"><div class="meter-fill" id="co2-meter"></div></div>
+          <p class="result-note" id="co2-note">Below global average (4.7t). Great start!</p>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- Recycling Tips -->
+  <section id="recycling" class="section">
+    <div class="container">
+      <div class="section-head reveal">
+        <h2>Recycling Tips</h2>
+        <p>Filter by material to avoid contamination and recycle effectively.</p>
+      </div>
+      <div class="filter-bar reveal">
+        <button class="filter-btn active" data-filter="all">All</button>
+        <button class="filter-btn" data-filter="plastic">Plastic</button>
+        <button class="filter-btn" data-filter="paper">Paper</button>
+        <button class="filter-btn" data-filter="glass">Glass & Metal</button>
+        <button class="filter-btn" data-filter="ewaste">E-Waste</button>
+      </div>
+      <div class="cards-grid cols-3" id="recycling-grid">
+        <article class="card tip-card reveal" data-cat="plastic">
+          <span class="tag">Plastic</span>
+          <h3>Rinse & Dry Containers</h3>
+          <p>Food residue can spoil an entire batch of recyclables. Give bottles and tubs a quick rinse.</p>
+        </article>
+        <article class="card tip-card reveal" data-cat="paper">
+          <span class="tag">Paper</span>
+          <h3>Keep Cardboard Flat</h3>
+          <p>Break down boxes to save bin space, and keep greasy pizza boxes out of paper recycling.</p>
+        </article>
+        <article class="card tip-card reveal" data-cat="glass">
+          <span class="tag">Glass & Metal</span>
+          <h3>Infinitely Recyclable</h3>
+          <p>Glass jars and aluminum cans can be recycled endlessly without losing quality.</p>
+        </article>
+        <article class="card tip-card reveal" data-cat="ewaste">
+          <span class="tag">E-Waste</span>
+          <h3>Never Bin Batteries</h3>
+          <p>Drop off old phones, cables, and batteries at certified e-waste collection points.</p>
+        </article>
+        <article class="card tip-card reveal" data-cat="plastic">
+          <span class="tag">Plastic</span>
+          <h3>Skip Thin Plastic Bags</h3>
+          <p>Soft film bags jam sorting machines. Reuse them or return them to grocery drop-off bins.</p>
+        </article>
+        <article class="card tip-card reveal" data-cat="paper">
+          <span class="tag">Paper</span>
+          <h3>Remove Tape & Staples</h3>
+          <p>Peel off heavy packing tape from shipping boxes before placing them in the paper bin.</p>
+        </article>
+      </div>
+    </div>
+  </section>
+
+  <!-- Eco-Friendly Challenges -->
+  <section id="challenges" class="section section-alt">
+    <div class="container">
+      <div class="section-head reveal">
+        <h2>Eco-Friendly Challenges</h2>
+        <p>Check off actions you complete this week. Your progress is saved locally.</p>
+      </div>
+      <div class="challenge-panel reveal">
+        <div class="challenge-progress-head">
+          <span>Weekly Progress</span>
+          <strong id="challenge-score">0 / 5 completed</strong>
+        </div>
+        <div class="progress-track">
+          <div class="progress-fill" id="challenge-bar"></div>
+        </div>
+        <ul class="challenge-list" id="challenge-list">
+          <li><label><input type="checkbox" data-id="c1" /> Carry a reusable water bottle &amp; coffee cup</label></li>
+          <li><label><input type="checkbox" data-id="c2" /> Go meatless for at least 2 days this week</label></li>
+          <li><label><input type="checkbox" data-id="c3" /> Walk, bike, or take public transit for short trips</label></li>
+          <li><label><input type="checkbox" data-id="c4" /> Unplug idle chargers and switch off standby power</label></li>
+          <li><label><input type="checkbox" data-id="c5" /> Compost kitchen scraps or start a small herb pot</label></li>
+        </ul>
+      </div>
+    </div>
+  </section>
+
+  <!-- Sustainable Lifestyle Practices -->
+  <section id="lifestyle" class="section">
+    <div class="container">
+      <div class="section-head reveal">
+        <h2>Sustainable Lifestyle Practices</h2>
+        <p>Long-term habits that make low-impact living effortless.</p>
+      </div>
+      <div class="cards-grid cols-3">
+        <article class="card reveal">
+          <div class="icon-badge">🛍️</div>
+          <h3>Buy Less, Choose Well</h3>
+          <p>Prioritize durable, repairable goods over fast-fashion and single-use items.</p>
+        </article>
+        <article class="card reveal">
+          <div class="icon-badge">🥗</div>
+          <h3>Eat Seasonal &amp; Local</h3>
+          <p>Locally grown seasonal produce requires less refrigeration and transport fuel.</p>
+        </article>
+        <article class="card reveal">
+          <div class="icon-badge">💧</div>
+          <h3>Conserve Water Daily</h3>
+          <p>Fix dripping taps, run full dishwasher loads, and water plants in the early morning.</p>
+        </article>
+      </div>
+    </div>
+  </section>
+
+  <!-- Daily Eco-Tip -->
+  <section id="daily-tip" class="section section-alt">
+    <div class="container">
+      <div class="daily-tip-card reveal">
+        <span class="pill">Daily Eco-Tip</span>
+        <p id="daily-tip-text" class="tip-quote">
+          “Switching to LED bulbs uses up to 80% less energy than traditional incandescent lighting.”
+        </p>
+        <button id="btn-next-tip" class="btn btn-primary">Show Another Tip</button>
+      </div>
+    </div>
+  </section>
+
+  <footer class="footer">
+    <div class="container footer-inner">
+      <span>🌿 EcoTrack – Small Actions, Greener Planet</span>
+      <span>Built with HTML, CSS &amp; JavaScript</span>
+    </div>
+  </footer>
+
+  <script src="app.js"></script>
+</body>
+</html>

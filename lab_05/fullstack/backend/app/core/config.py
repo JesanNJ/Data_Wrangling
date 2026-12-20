@@ -5,11 +5,11 @@ from pathlib import Path
 from functools import lru_cache
 from dotenv import load_dotenv
 
-BASE_DIR = Path(__file__).resolve().parents[2]  # lab_04/fullstack/backend
-ROOT_ENV = BASE_DIR.parent / ".env"
+BASE_DIR = Path(__file__).resolve().parents[2]  # lab_05/fullstack/backend
+ROOT_ENV = BASE_DIR.parents[2] / ".env"
 BACKEND_ENV = BASE_DIR / ".env"
 
-# Load root fullstack/.env first, then backend/.env if present
+# Load repo root .env first, then backend/.env if present
 if ROOT_ENV.exists():
     load_dotenv(ROOT_ENV, override=False)
 if BACKEND_ENV.exists():
